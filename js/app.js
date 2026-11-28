@@ -449,7 +449,7 @@ function ext(u){const w=window.open(u,'_blank');if(w)w.opener=null;else toast('P
 function siteTab(v){let t=cT();if(t.v!=='home'&&t.v!=='site'){newTab();t=cT()}
 let h=v;try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){}
 t.v='site';t.src=v;t.u=v;t.title=h;let f=$('#f'+t.id),frame=proxyFrames.get(t.id);
-if(!f){f=document.createElement('iframe');f.id='f'+t.id;f.className='sf';f.allow='fullscreen; autoplay; picture-in-picture';f.allowFullscreen=true;f.addEventListener('load',()=>{const target=f.dataset.neroRefreshTarget;if(target&&f.dataset.neroRefreshDone!=='1'){f.dataset.neroRefreshDone='1';f.src=target}});$('#sites').appendChild(f)}else{f.allow='fullscreen; autoplay; picture-in-picture';f.allowFullscreen=true}
+if(!f){f=document.createElement('iframe');f.id='f'+t.id;f.className='sf';f.allow='fullscreen; autoplay; picture-in-picture; encrypted-media; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';f.allowFullscreen=true;f.addEventListener('load',()=>{const target=f.dataset.neroRefreshTarget;if(target&&f.dataset.neroRefreshDone!=='1'){f.dataset.neroRefreshDone='1';f.src=target}});$('#sites').appendChild(f)}else{f.allow='fullscreen; autoplay; picture-in-picture; encrypted-media; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';f.allowFullscreen=true}
 // If the browser view opens NERO itself, refresh that embedded page once after its first load.
 if(isNeroAppAddress(v)){f.dataset.neroRefreshTarget=v;f.dataset.neroRefreshDone='0'}else{delete f.dataset.neroRefreshTarget;delete f.dataset.neroRefreshDone}
 if(isDirectEmbedAddress(v)||isNeroAppAddress(v)){
