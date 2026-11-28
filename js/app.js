@@ -419,7 +419,16 @@ function isDirectEmbedAddress(raw){try{const u=new URL(/^https?:\/\//i.test(raw)
 function openUrl(raw,inPage){raw=(raw||'').trim();if(!raw)return;if(isYoutubeAddress(raw))raw='https://nero-tube.pages.dev/';const m=raw.match(/^nero:\/\/(\w+)/);if(m&&names[m[1]])return nav(m[1]==='movies'?'tube':m[1]);
 const v=norm(raw);
 if(isDirectEmbedAddress(v)){siteTab(v);return}
-initProxy().then(()=>siteTab(v)).catch(e=>toast(e.message))}
+initProxy().then(()=>{
+// Wisp can drop an idle multiplexed connection while NERO itself stays open.
+// Recreate the Epoxy transport after inactivity instead of reusing the dead socket.
+const now=Date.now();
+if(openUrl.lastProxyUse&&now-openUrl.lastProxyUse>30000&&controller&&EpoxyClientClass){
+controller.setTransport(new EpoxyClientClass({wisp:getWisp()}));
+}
+openUrl.lastProxyUse=now;
+siteTab(v);
+}).catch(e=>toast(e.message))}
 $('#newtab').onclick=()=>newTab();
 $('#ext').onclick=()=>{const t=cT();if(t&&t.u)ext(t.u)};
 $('#url').onfocus=e=>e.target.select();$('#url').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();openUrl(e.target.value)}};
