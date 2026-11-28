@@ -11280,3 +11280,37 @@ main:has(>#games-view.view.on){
   #tube .movies-frame-wrap,#tube #nero-movies-frame{min-height:0}
   #games-view #games{min-height:0}
 }
+
+
+/* Expand every NERO section to the full workspace, not just Movies and Games. */
+main:has(>.view.on){
+  display:flex;flex:1 1 auto;flex-direction:column;
+  width:100%;height:100%;min-width:0;min-height:0;
+  overflow:hidden;padding:0;
+}
+main>.view.on{
+  display:flex;flex:1 1 auto;flex-direction:column;
+  width:100%;height:100%;min-width:0;min-height:0;
+  overflow:auto;margin:0;padding:clamp(16px,2.2vw,28px);
+}
+main>#tube.view.on,
+main>#games-view.view.on,
+main>#site.view.on,
+main>#chat-view.view.on{
+  overflow:hidden;padding:0;
+}
+#site #sites{flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0}
+#site #sites iframe,#site #sites webview{
+  display:block;width:100%;height:100%;min-height:0;border:0;
+}
+#ai.view.on{min-width:0}
+#ai .ai-chat-layout{width:100%;max-width:none;min-width:0;min-height:0;flex:1 1 auto}
+#ai .ai-chat-main{min-width:0;min-height:0;flex:1 1 auto}
+#ai .ai-chat-main .chat{width:100%;max-width:none;min-height:0;flex:1 1 auto}
+#ai .ai-chat-main .cbar{width:100%;max-width:none}
+#chat-view.view.on{min-width:0;min-height:0}
+@media(max-width:700px){
+  main>.view.on{padding:14px 10px max(12px,env(safe-area-inset-bottom))}
+  main>#tube.view.on,main>#games-view.view.on,
+  main>#site.view.on,main>#chat-view.view.on{padding:0}
+}
