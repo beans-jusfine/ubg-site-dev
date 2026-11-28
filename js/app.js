@@ -204,7 +204,9 @@ $('#se').onchange=e=>{save('fl-se',e.target.value);seLabel()};seLabel();
 function getWisp(){const v=(load('fl-wisp')||'').trim();return v||WISP_URL}
 function wispState(){const v=getWisp();return isPlaceholder(v)?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
 function wispShow(){$('#wst').textContent='status: '+wispState()}
-$('#wisp').value=load('fl-wisp')||'';
+const WISP_SETTINGS_RESET_KEY='nero.wisp.settings-reset.v1';
+if(load(WISP_SETTINGS_RESET_KEY)!=='done'){save('fl-wisp',WISP_URL);save(WISP_SETTINGS_RESET_KEY,'done')}
+$('#wisp').value=load('fl-wisp')||WISP_URL;
 $('#wisp').onchange=e=>{const v=e.target.value.trim();if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','')}else save('fl-wisp',v);wispShow()};
 wispShow();
 /* Remove the retired proxy-engine selector from older cached app markup. */
