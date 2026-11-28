@@ -520,7 +520,7 @@ const navButtons={};
 $('#url').parentElement.insertBefore(navTools,$('#url'));
 proxyStatusEl=document.createElement('button');proxyStatusEl.type='button';proxyStatusEl.className='nero-proxy-status';proxyStatusEl.textContent='Proxy starting…';proxyStatusEl.style.cssText='flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--muted,#aaa);border-radius:999px;padding:5px 9px;font:11px/1.2 inherit;white-space:nowrap;cursor:pointer';
 proxyStatusEl.onclick=()=>{if(proxyStatusEl.dataset.state==='error'||proxyStatusEl.dataset.state==='idle')initProxy().catch(e=>toast(e.message));};
-proxyStatusEl.dataset.state='pending';$('#url').parentElement.insertBefore(proxyStatusEl,$('#url'));
+proxyStatusEl.textContent='Proxy not connected';proxyStatusEl.dataset.state='idle';proxyStatusEl.title='Connects when you open a proxied website';$('#url').parentElement.insertBefore(proxyStatusEl,$('#url'));
 function runNavAction(action){
   if(action==='home'){nav('home');return}
   const t=cT(),frame=t&&proxyFrames.get(t.id),iframe=t&&$('#f'+t.id);
@@ -579,10 +579,8 @@ function renderShortcuts(){
 
 renderShortcuts();
 
-// Warm the proxy while the user is on the NERO home screen so the first
-// website does not have to pay the service-worker and Render startup cost.
-initProxy().catch(error=>setProxyStatus('Proxy offline','error',error?.message||'Click to retry the proxy connection'));
-
+// Connect only when the user opens a proxied website. An idle Wisp socket
+// created on the home screen can expire before the first navigation.
 $('#hs').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();e.stopPropagation();const q=e.target.value.trim();if(q)openUrl(q,true)};
 
 let stop=null;
