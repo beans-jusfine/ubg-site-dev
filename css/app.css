@@ -11314,3 +11314,26 @@ main>#chat-view.view.on{
   main>#tube.view.on,main>#games-view.view.on,
   main>#site.view.on,main>#chat-view.view.on{padding:0}
 }
+
+
+/* User-defined NERO theme palette. */
+:root[data-nero-custom="true"]{color-scheme:dark}
+:root[data-nero-custom="true"] body{
+  background:radial-gradient(ellipse at 85% 10%,color-mix(in srgb,var(--acc) 15%,transparent),transparent 46%),var(--bg);
+}
+:root[data-nero-custom="true"] .grp,
+:root[data-nero-custom="true"] .shortcut,
+:root[data-nero-custom="true"] .memory-panel,
+:root[data-nero-custom="true"] #player .box{
+  background:var(--panel);border-color:var(--line);color:var(--text);
+}
+:root[data-nero-custom="true"] button.btn{background:var(--acc);color:var(--bg)}
+:root[data-nero-custom="true"] button.ghost{color:var(--text);border-color:var(--line)}
+:root[data-nero-custom="true"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+:root[data-nero-custom="true"] textarea,
+:root[data-nero-custom="true"] select{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root[data-nero-custom="true"] #home .hero h1{color:var(--text);-webkit-text-fill:currentColor}
+#nero-custom-theme-controls{padding-top:8px}
+#nero-custom-theme-controls .hint{margin:0 0 8px;color:var(--mute);font-size:12px}
+#nero-custom-theme-controls [type=color]{width:48px;height:36px}
+#nero-custom-theme-controls[hidden]{display:none!important}
