@@ -51,6 +51,8 @@ export default {
           .map(model => ({
             id: String(model.name || '').replace(/^models\//, ''),
             displayName: String(model.displayName || model.name || '').replace(/^models\//, ''),
+            description: String(model.description || ''),
+            supportsThinking: /^(?:gemini-2\.5|gemini-(?:3|4)(?:\.|-))/.test(String(model.name || '').replace(/^models\//, '')),
           }))
           .filter(model => /^[a-zA-Z0-9._-]{1,100}$/.test(model.id))
           .sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -101,7 +103,20 @@ export default {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: 'user', parts }],
-          generationConfig: { maxOutputTokens: 4096 },
+          generationConfig: {
+            maxOutputTokens: 4096,
+            ...(() => {
+              const level = ['auto', 'low', 'medium', 'high'].includes(body.thinking) ? body.thinking : 'auto';
+              if (level === 'auto') return {};
+              if (/^gemini-2\.5/.test(model)) {
+                return { thinkingConfig: { thinkingBudget: ({ low: 1024, medium: 4096, high: 8192 })[level] } };
+              }
+              if (/^gemini-(?:3|4)(?:\.|-)/.test(model)) {
+                return { thinkingConfig: { thinkingLevel: level.toUpperCase() } };
+              }
+              return {};
+            })(),
+          },
         }),
       });
       const data = await response.json().catch(() => ({}));

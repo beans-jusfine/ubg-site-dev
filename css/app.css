@@ -11337,3 +11337,14 @@ main>#chat-view.view.on{
 #nero-custom-theme-controls .hint{margin:0 0 8px;color:var(--mute);font-size:12px}
 #nero-custom-theme-controls [type=color]{width:48px;height:36px}
 #nero-custom-theme-controls[hidden]{display:none!important}
+
+
+/* NERO AI model and reasoning controls. */
+#ai .memory-tools{display:block;max-width:100%}
+#ai .memory-tools>.hint{display:block;margin-bottom:9px!important}
+#ai .ai-model-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#ai .ai-model-controls label{display:flex;align-items:center;gap:8px;margin:0;font-size:12px}
+#ai .ai-model-controls select{max-width:min(260px,48vw);min-width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit}
+#ai .ai-model-controls select:disabled{opacity:.55;cursor:not-allowed}
+#ai .ai-model-description{margin:8px 0 0;color:var(--mute);font-size:11px;line-height:1.5}
+@media(max-width:600px){#ai .ai-model-controls{align-items:stretch;flex-direction:column;gap:8px}#ai .ai-model-controls label{justify-content:space-between}#ai .ai-model-controls select{max-width:65%;min-width:0}}
