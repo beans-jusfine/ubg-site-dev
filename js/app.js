@@ -474,7 +474,7 @@ document.addEventListener('keydown',e=>{
 });
 
 $$('[data-i]').forEach(e=>e.innerHTML=ico(e.dataset.i,24));
-const DEFAULT_SHORTCUTS=[['YouTube','https://nero-tube.pages.dev/','https://www.youtube.com/favicon.ico'],['Discord','https://discord.com/app','https://discord.com/favicon.ico'],['GeForce NOW','https://play.geforcenow.com','https://play.geforcenow.com/favicon.ico'],['TikTok','https://www.tiktok.com','https://www.tiktok.com/favicon.ico'],['now.gg','https://nowgg.fun','https://nowgg.fun/favicon.ico']];
+const DEFAULT_SHORTCUTS=[['YouTube','https://nero-tube.pages.dev/','https://www.youtube.com/favicon.ico'],['Discord','https://discord.com/app','https://discord.com/favicon.ico'],['TikTok','https://www.tiktok.com','https://www.tiktok.com/favicon.ico'],['Instagram','https://www.instagram.com/','https://www.instagram.com/favicon.ico']];
 const SHORTCUT_KEY='nero.home.shortcuts.v1';
 function readShortcuts(){try{const saved=JSON.parse(localStorage.getItem(SHORTCUT_KEY)||'[]');return Array.isArray(saved)?saved.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&typeof x.icon==='string'):[]}catch(e){return[]}}
 let customShortcuts=readShortcuts();
