@@ -1,6 +1,8 @@
 // Cloudflare Worker for NERO AI. Set GEMINI_API_KEY as a Worker secret.
 const ALLOWED_ORIGIN = '*';
 const DEFAULT_MODEL = 'gemini-3.5-flash';
+// Keep the picker focused on the current Gemini 3.5 general-purpose models.
+const CURATED_MODELS = new Set(['gemini-3.5-flash', 'gemini-3.5-pro']);
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MODELS_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_PROMPT_CHARS = 100000;
@@ -54,7 +56,7 @@ export default {
             description: String(model.description || ''),
             supportsThinking: /^(?:gemini-2\.5|gemini-(?:3|4)(?:\.|-))/.test(String(model.name || '').replace(/^models\//, '')),
           }))
-          .filter(model => /^[a-zA-Z0-9._-]{1,100}$/.test(model.id))
+          .filter(model => CURATED_MODELS.has(model.id))
           .sort((a, b) => a.displayName.localeCompare(b.displayName));
         return json({ models });
       } catch (error) {
