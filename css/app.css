@@ -11348,3 +11348,26 @@ main>#chat-view.view.on{
 #ai .ai-model-controls select:disabled{opacity:.55;cursor:not-allowed}
 #ai .ai-model-description{margin:8px 0 0;color:var(--mute);font-size:11px;line-height:1.5}
 @media(max-width:600px){#ai .ai-model-controls{align-items:stretch;flex-direction:column;gap:8px}#ai .ai-model-controls label{justify-content:space-between}#ai .ai-model-controls select{max-width:65%;min-width:0}}
+
+
+/* NERO AI controls: keep model options tucked into the chat workspace. */
+#ai .chat-sidebar-actions{display:flex;align-items:center;gap:5px;min-width:0}
+#ai #memory-toggle,#ai #chat-new{font-size:11px;padding:7px 8px;white-space:nowrap}
+#ai .ai-model-settings{flex:none;margin:0 0 10px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+#ai .ai-model-settings>summary{padding:9px 12px;color:var(--mute);font-size:12px;font-weight:600;cursor:pointer;list-style:none}
+#ai .ai-model-settings>summary::-webkit-details-marker{display:none}
+#ai .ai-model-settings>summary:after{content:'＋';float:right;color:var(--mute)}
+#ai .ai-model-settings[open]>summary:after{content:'−'}
+#ai .ai-model-settings-body{padding:0 12px 11px}
+#ai .ai-model-settings .ai-model-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#ai .ai-model-settings .ai-model-controls label{display:flex;align-items:center;gap:8px;margin:0;font-size:12px}
+#ai .ai-model-settings .ai-model-controls select{max-width:min(260px,48vw);min-width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
+#ai .ai-model-settings .ai-model-controls select:disabled{opacity:.55;cursor:not-allowed}
+#ai .ai-model-settings .ai-model-description{margin:8px 0 0;color:var(--mute);font-size:11px;line-height:1.5}
+@media(max-width:600px){
+ #ai .chat-sidebar-actions{gap:3px}
+ #ai #memory-toggle,#ai #chat-new{padding:6px;font-size:10px}
+ #ai .ai-model-settings .ai-model-controls{align-items:stretch;flex-direction:column;gap:8px}
+ #ai .ai-model-settings .ai-model-controls label{justify-content:space-between}
+ #ai .ai-model-settings .ai-model-controls select{max-width:65%;min-width:0}
+}
