@@ -271,18 +271,28 @@ if(isPlaceholder(w)||!/^wss:\/\//i.test(w))throw new Error('Set a valid wss:// W
 if(!('serviceWorker' in navigator))throw new Error('Service workers need https (or localhost)');
 const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});
 await navigator.serviceWorker.ready;
-// Use the active worker immediately when available. Waiting unconditionally for
-// controllerchange can leave the address/search bar stuck forever on an already
-// active registration that does not emit another change event.
-let serviceworker=navigator.serviceWorker.controller||reg.active;
+// An active registration is not enough: the page must be controlled by the
+// Scramjet worker or /scramjet/* requests can fall through to the Pages SPA
+// fallback, which serves index.html and boots the NERO homepage inside the tab.
+let serviceworker=navigator.serviceWorker.controller;
 if(!serviceworker){
 await new Promise((resolve,reject)=>{
-const timer=setTimeout(()=>reject(new Error('Scramjet service worker did not activate. Reload NERO and try again.')),10000);
-navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve()},{once:true});
+let settled=false;
+const finish=(error)=>{
+if(settled)return;
+settled=true;
+clearTimeout(timer);
+navigator.serviceWorker.removeEventListener('controllerchange',onControllerChange);
+if(error)reject(error);else resolve();
+};
+const onControllerChange=()=>{if(navigator.serviceWorker.controller)finish()};
+const timer=setTimeout(()=>finish(new Error('Scramjet service worker is active but has not taken control of this page. Reload NERO and try again.')),15000);
+navigator.serviceWorker.addEventListener('controllerchange',onControllerChange);
+onControllerChange();
 });
-serviceworker=navigator.serviceWorker.controller||reg.active;
+serviceworker=navigator.serviceWorker.controller;
 }
-if(!serviceworker)throw new Error('Scramjet service worker did not become active');
+if(!serviceworker)throw new Error('Scramjet service worker is not controlling this page. Reload NERO and try again.');
 serviceworker.postMessage({type:'NERO_ADBLOCK',enabled:adBlockEnabled});
 for(const src of ['/scram/scramjet.js','/controller/controller.api.js','/utils/scramjet-utils.js'])await loadScript(src);
 const api=window.$scramjetController;
