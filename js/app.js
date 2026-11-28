@@ -416,9 +416,12 @@ t.engine='scramjet';frame.go(v);
 f.title=h;draw()}
 function isYoutubeAddress(raw){let value=String(raw||'').trim();if(!value)return false;try{const u=new URL(/^\/\//.test(value)?'https:'+value:/^[a-z][a-z0-9+.-]*:\/\//i.test(value)?value:'https://'+value);const host=u.hostname.toLowerCase().replace(/\.$/,'');return /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(host)}catch(e){return false}}
 function isDirectEmbedAddress(raw){try{const u=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+String(raw||'').trim());return /(^|\.)(nero-tube\.pages\.dev|nero-tube\.onrender\.com|figurestand\.workerlo\.workers\.dev)$/i.test(u.hostname)}catch(e){return false}}
+function isNeroAppAddress(raw){try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,'');return u.origin===location.origin||['ubg-site-dev.pages.dev','ubg-site.pages.dev','nero-ubg.us.ci','nero-best.coml.lc'].includes(host)}catch(e){return false}}
 function openUrl(raw,inPage){raw=(raw||'').trim();if(!raw)return;if(isYoutubeAddress(raw))raw='https://nero-tube.pages.dev/';const m=raw.match(/^nero:\/\/(\w+)/);if(m&&names[m[1]])return nav(m[1]==='movies'?'tube':m[1]);
 const v=norm(raw);
-if(isDirectEmbedAddress(v)){siteTab(v);return}
+// NERO must not proxy another copy of its own app: nested Scramjet bootstrapping
+// can cause the embedded app to redirect or refresh repeatedly.
+if(isDirectEmbedAddress(v)||isNeroAppAddress(v)){siteTab(v);return}
 initProxy().then(()=>{
 // Wisp can drop an idle multiplexed connection while NERO itself stays open.
 // Recreate the Epoxy transport after inactivity instead of reusing the dead socket.
