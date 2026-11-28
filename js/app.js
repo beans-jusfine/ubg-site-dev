@@ -224,6 +224,21 @@ window.FERNLIGHT={get wispUrl(){return getWisp()}};
 
 let proxyReady=null,controller=null,EpoxyClientClass=null,proxyStatusEl=null;
 const proxyFrames=new Map();
+const PROXY_ACTIVITY_KEY='nero.proxy.last-active.v1';
+const PROXY_IDLE_LIMIT=30000;
+function proxyActivityTime(){try{return Number(sessionStorage.getItem(PROXY_ACTIVITY_KEY))||0}catch(e){return 0}}
+function markProxyActivity(){try{sessionStorage.setItem(PROXY_ACTIVITY_KEY,String(Date.now()))}catch(e){}}
+function renewProxyTransportIfIdle(){
+  if(!controller||!EpoxyClientClass)return false;
+  const last=proxyActivityTime(),now=Date.now();
+  if(last&&now-last>PROXY_IDLE_LIMIT){
+    controller.setTransport(new EpoxyClientClass({wisp:getWisp()}));
+    markProxyActivity();
+    return true;
+  }
+  markProxyActivity();
+  return false;
+}
 function closeStellarDirect(){
   const overlay=document.getElementById('nero-stellar-direct-overlay');
   if(overlay)overlay.remove();
@@ -308,6 +323,7 @@ persistCookieJar();
 setInterval(persistCookieJar,5000);
 addEventListener('pagehide',persistCookieJar);
 setInterval(()=>navigator.serviceWorker.controller?.postMessage('keepalive'),15000);
+markProxyActivity();
 setProxyStatus('Proxy ready','ready','NERO proxy is connected');
 })();
 proxyReady.catch(error=>{proxyReady=null;setProxyStatus('Proxy offline','error',error?.message||'Proxy connection failed. Click to retry.');});
@@ -474,6 +490,9 @@ const now=Date.now();
 if(openUrl.lastProxyUse&&now-openUrl.lastProxyUse>30000&&controller&&EpoxyClientClass){
 controller.setTransport(new EpoxyClientClass({wisp:getWisp()}));
 }
+// sessionStorage survives a page refresh in the same tab. This catches
+// the idle gap that a normal in-memory timestamp loses on refresh.
+renewProxyTransportIfIdle();
 openUrl.lastProxyUse=now;
 siteTab(v);
 }).catch(e=>toast(e.message))}
