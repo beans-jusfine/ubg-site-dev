@@ -611,7 +611,8 @@ async function inspectProxyPage(tabId,url){
     const body=doc?.body;
     const pageText=(body?.innerText||body?.textContent||'').toLowerCase();
     const suspended=/\b(suspended|service unavailable|application unavailable|app unavailable|temporarily unavailable|waking up|sleeping|account is inactive)\b/.test(pageText);
-    const blank=!!doc&&doc.readyState==='complete'&&!!body&&!pageText.trim()&&body.children.length===0;
+    const hasVisibleMedia=!!body?.querySelector('canvas,video,iframe,img,svg,object,embed');
+    const blank=!!doc&&!!body&&!pageText.trim()&&!hasVisibleMedia;
     failed=suspended||blank;
     reason=suspended?'The page displayed a suspended/unavailable screen.':'The page stayed blank for 25 seconds.';
   }catch(error){
