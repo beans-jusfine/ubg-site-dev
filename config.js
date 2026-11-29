@@ -2,9 +2,7 @@
 window.NERO_CONFIG = Object.freeze({
   wisp: 'wss://ubg-site-cf-wisp.fly.dev/wisp/',
   wisps: Object.freeze([
-    { name: 'Fly.io', url: 'wss://ubg-site-cf-wisp.fly.dev/wisp/' },
-    { name: 'Render', url: 'wss://nero-wisp.onrender.com/wisp/' },
-    { name: 'Railway', url: 'wss://nero-wisp-production.up.railway.app/wisp/' }
+    { name: 'Fly.io', url: 'wss://ubg-site-cf-wisp.fly.dev/wisp/' }
   ]),
   ai: 'https://nero-ai-fl.jason294022.workers.dev/',
   supabaseUrl: 'https://rxifrrzyqomzmrtpvhyl.supabase.co',

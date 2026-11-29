@@ -239,13 +239,15 @@ const WISP_MODE_KEY='nero.wisp.mode.v1';
 const WISP_SETTINGS_RESET_KEY='nero.wisp.settings-reset.v2';
 function providerIndex(){const n=Number(load(WISP_PROVIDER_KEY));return Number.isInteger(n)&&n>=0&&n<WISP_PROVIDERS.length?n:0}
 if(load(WISP_MODE_KEY)!=='auto'&&load(WISP_MODE_KEY)!=='custom')save(WISP_MODE_KEY,(load('fl-wisp')||'').trim()?'custom':'auto');
+// Temporary Fly.io-only mode: disable custom servers and all alternate providers.
+save(WISP_MODE_KEY,'auto');save('fl-wisp','');save(WISP_PROVIDER_KEY,'0');
 function customWisp(){const v=(load('fl-wisp')||'').trim();return load(WISP_MODE_KEY)==='custom'&&v&&!WISP_PROVIDERS.some(p=>p.url===v)?v:''}
 function getWisp(){return customWisp()||WISP_PROVIDERS[providerIndex()]?.url||WISP_URL}
 function wispState(){const v=load(WISP_MODE_KEY)==='custom'?customWisp():getWisp();return !v?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
 function wispShow(){
   const mode=$('#wisp-mode')?.value||load(WISP_MODE_KEY)||'auto';
   const row=$('#wisp-custom-row');if(row){row.hidden=mode!=='custom';row.style.display=mode==='custom'?'flex':'none';}
-  const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: automatic failover · Render → Railway';
+  const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: Fly.io only · no fallback servers';
 }
 function probeWisp(url,timeout=10000){
   return new Promise(resolve=>{
