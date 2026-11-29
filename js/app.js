@@ -442,6 +442,10 @@ setProxyStatus('Proxy ready','ready','NERO proxy is connected');
 proxyReady.catch(error=>{proxyReady=null;setProxyStatus('Proxy offline','error',error?.message||'Proxy connection failed. Click to retry.');});
 return proxyReady}
 
+// Start Scramjet and establish the Wisp transport as soon as NERO loads.
+// A failed startup remains retryable through the proxy status control.
+initProxy().catch(error=>console.warn('NERO proxy startup:',error));
+
 const chat=$('#chat'),ain=$('#ai-in');let aiBusy=false;
 const AI_MODEL_KEY='nero.ai.model.v1',aiModelSelect=$('#ai-model');let aiModels=[];
 const AI_THINKING_KEY='nero.ai.thinking.v1',aiThinkingSelect=$('#ai-thinking'),aiModelDescription=$('#ai-model-description');
