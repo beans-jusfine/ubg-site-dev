@@ -11388,3 +11388,112 @@ main>#chat-view.view.on{
   outline-color:rgba(130,189,240,.52);
   border-color:#82bdf0;
 }
+
+
+/* NERO theme mode compatibility: the selected light/dark mode must win over
+   each palette's default color-scheme and fixed dark surfaces. */
+:root[data-scheme="dark"]{color-scheme:dark}
+:root[data-scheme="light"]{color-scheme:light}
+:root[data-scheme="light"][data-nero-palette="mint"]{
+  --bg:#eef8f2;--panel:#ffffff;--line:#cfe5d7;--text:#183326;--mute:#587665;--acc:#168653;
+}
+:root[data-scheme="light"][data-nero-palette="nord"]{
+  --bg:#edf2f8;--panel:#ffffff;--line:#d2dce8;--text:#26384d;--mute:#62758c;--acc:#3978ad;
+}
+:root[data-scheme="light"][data-nero-palette="amoled"]{
+  --bg:#f5f5f7;--panel:#ffffff;--line:#dedee3;--text:#17171b;--mute:#66666f;--acc:#6550b5;
+}
+:root[data-scheme="light"][data-nero-theme="aero-glass"]{
+  --bg:#eaf3fb;--panel:#f8fbff;--line:#b8cce0;--text:#18334d;--mute:#55718b;--acc:#2879bb;color-scheme:light;
+}
+:root[data-scheme="light"][data-nero-theme="aero-glass"] body{
+  background:radial-gradient(ellipse at 82% 12%,rgba(119,174,220,.28),transparent 42%),#eaf3fb;
+}
+:root[data-scheme="light"][data-nero-theme="aero-glass"] .top,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] nav,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] #vtabs{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(211,229,245,.92));
+  border-color:#b8cce0;color:#18334d;
+}
+:root[data-scheme="light"][data-nero-palette] body,
+:root[data-scheme="light"][data-nero-custom="true"] body{background:var(--bg);color:var(--text)}
+:root[data-scheme="light"][data-nero-palette] .grp,
+:root[data-scheme="light"][data-nero-palette] .shortcut,
+:root[data-scheme="light"][data-nero-palette] .memory-panel,
+:root[data-scheme="light"][data-nero-palette] #player .box,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] .grp,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] .shortcut,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] .memory-panel,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] #player .box{
+  background:var(--panel);border-color:var(--line);color:var(--text);
+}
+:root[data-scheme="light"][data-nero-palette] button.ghost,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] button.ghost{
+  color:var(--text);background:color-mix(in srgb,var(--panel) 90%,var(--bg));border-color:var(--line);
+}
+:root[data-scheme="light"][data-nero-palette] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+:root[data-scheme="light"][data-nero-palette] textarea,
+:root[data-scheme="light"][data-nero-palette] select,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+:root[data-scheme="light"][data-nero-theme="aero-glass"] textarea,
+:root[data-scheme="light"][data-nero-theme="aero-glass"] select{
+  background:var(--panel);color:var(--text);border-color:var(--line);
+}
+:root[data-scheme="light"][data-nero-palette="nord"] button.btn{
+  color:#fff;background:#3978ad;border-color:#3978ad;
+}
+:root[data-scheme="light"][data-nero-palette="mint"] button.btn{
+  color:#fff;background:#168653;border-color:#168653;
+}
+:root[data-scheme="light"][data-nero-palette="amoled"] button.btn{
+  color:#fff;background:#6550b5;border-color:#6550b5;
+}
+:root[data-scheme="light"][data-nero-palette] body::before{opacity:.12}
+:root[data-scheme="light"][data-nero-custom="true"]{color-scheme:light}
+:root[data-scheme="dark"][data-nero-custom="true"]{color-scheme:dark}
+@media(prefers-color-scheme:dark){
+  :root[data-scheme="system"]{color-scheme:dark}
+}
+@media(prefers-color-scheme:light){
+  :root[data-scheme="system"]{color-scheme:light}
+  :root[data-scheme="system"][data-nero-palette="mint"]{
+    --bg:#eef8f2;--panel:#fff;--line:#cfe5d7;--text:#183326;--mute:#587665;--acc:#168653;
+  }
+  :root[data-scheme="system"][data-nero-palette="nord"]{
+    --bg:#edf2f8;--panel:#fff;--line:#d2dce8;--text:#26384d;--mute:#62758c;--acc:#3978ad;
+  }
+  :root[data-scheme="system"][data-nero-palette="amoled"]{
+    --bg:#f5f5f7;--panel:#fff;--line:#dedee3;--text:#17171b;--mute:#66666f;--acc:#6550b5;
+  }
+  :root[data-scheme="system"][data-nero-theme="aero-glass"]{
+    --bg:#eaf3fb;--panel:#f8fbff;--line:#b8cce0;--text:#18334d;--mute:#55718b;--acc:#2879bb;
+  }
+  :root[data-scheme="system"][data-nero-palette] body,
+  :root[data-scheme="system"][data-nero-custom="true"] body{background:var(--bg);color:var(--text)}
+  :root[data-scheme="system"][data-nero-palette] .grp,
+  :root[data-scheme="system"][data-nero-palette] .shortcut,
+  :root[data-scheme="system"][data-nero-palette] .memory-panel,
+  :root[data-scheme="system"][data-nero-palette] #player .box,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] .grp,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] .shortcut,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] .memory-panel,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] #player .box{
+    background:var(--panel);border-color:var(--line);color:var(--text);
+  }
+  :root[data-scheme="system"][data-nero-palette] button.ghost,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] button.ghost{
+    color:var(--text);background:color-mix(in srgb,var(--panel) 90%,var(--bg));border-color:var(--line);
+  }
+  :root[data-scheme="system"][data-nero-palette] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+  :root[data-scheme="system"][data-nero-palette] textarea,
+  :root[data-scheme="system"][data-nero-palette] select,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] textarea,
+  :root[data-scheme="system"][data-nero-theme="aero-glass"] select{
+    background:var(--panel);color:var(--text);border-color:var(--line);
+  }
+  :root[data-scheme="system"][data-nero-palette="nord"] button.btn{color:#fff;background:#3978ad;border-color:#3978ad}
+  :root[data-scheme="system"][data-nero-palette="mint"] button.btn{color:#fff;background:#168653;border-color:#168653}
+  :root[data-scheme="system"][data-nero-palette="amoled"] button.btn{color:#fff;background:#6550b5;border-color:#6550b5}
+  :root[data-scheme="system"][data-nero-palette] body::before{opacity:.12}
+}
