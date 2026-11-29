@@ -11371,3 +11371,49 @@ main>#chat-view.view.on{
  #ai .ai-model-settings .ai-model-controls label{justify-content:space-between}
  #ai .ai-model-settings .ai-model-controls select{max-width:65%;min-width:0}
 }
+
+
+/* NERO Nord refinement — distinct from Windows Aero's classic blue glass. */
+:root[data-nero-palette="nord"]{
+  --bg:#2e3440;
+  --panel:#3b4252;
+  --line:#4c566a;
+  --text:#eceff4;
+  --mute:#c4cbd7;
+  --acc:#88c0d0;
+  color-scheme:dark;
+}
+:root[data-nero-palette="nord"] body{
+  background:
+    radial-gradient(ellipse at 82% 14%,rgba(136,192,208,.10),transparent 38%),
+    radial-gradient(ellipse at 18% 78%,rgba(94,129,172,.10),transparent 44%),
+    #2e3440;
+}
+:root[data-nero-palette="nord"] body::before{
+  background:
+    radial-gradient(circle at 85% 22%,rgba(136,192,208,.22) 0 75px,transparent 190px),
+    radial-gradient(circle at 20% 70%,rgba(94,129,172,.18) 0 170px,transparent 300px);
+}
+:root[data-nero-palette="nord"] .grp,
+:root[data-nero-palette="nord"] .shortcut,
+:root[data-nero-palette="nord"] .memory-panel,
+:root[data-nero-palette="nord"] #player .box{
+  background:linear-gradient(145deg,rgba(67,76,94,.92),rgba(59,66,82,.96));
+  border-color:#4c566a;
+}
+:root[data-nero-palette="nord"] button.btn{
+  color:#2e3440;
+  background:linear-gradient(180deg,#d8dee9,#a3cbd5);
+  border-color:#d8dee9;
+}
+:root[data-nero-palette="nord"] button.ghost{
+  color:#eceff4;
+  background:linear-gradient(180deg,rgba(76,86,106,.72),rgba(59,66,82,.82));
+  border-color:#616d82;
+}
+:root[data-nero-palette="nord"] input:focus,
+:root[data-nero-palette="nord"] textarea:focus,
+:root[data-nero-palette="nord"] select:focus{
+  outline-color:rgba(136,192,208,.48);
+  border-color:#88c0d0;
+}
