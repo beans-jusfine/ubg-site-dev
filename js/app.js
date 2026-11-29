@@ -306,12 +306,14 @@ if(wispModeControl)wispModeControl.onchange=e=>{
   save(WISP_MODE_KEY,mode);
   if(mode==='auto')save('fl-wisp','');
   wispShow();
+  if(controller&&EpoxyClientClass)controller.setTransport(new EpoxyClientClass({wisp:getWisp()}));
 };
 if(wispUrlControl)wispUrlControl.onchange=e=>{
   const v=e.target.value.trim();
   if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','');toast('Custom Wisp URL must start with wss://')}
   else save('fl-wisp',v);
   wispShow();
+  if(controller&&EpoxyClientClass&&load(WISP_MODE_KEY)==='custom'&&customWisp())controller.setTransport(new EpoxyClientClass({wisp:getWisp()}));
 };
 /* Remove the retired proxy-engine selector from older cached app markup. */
 $('#nero-proxy-engine')?.closest('.row')?.remove();
@@ -423,8 +425,6 @@ setProxyStatus('Proxy ready','ready','NERO proxy is connected');
 })();
 proxyReady.catch(error=>{proxyReady=null;setProxyStatus('Proxy offline','error',error?.message||'Proxy connection failed. Click to retry.');});
 return proxyReady}
-const _wc=$('#wisp').onchange;
-$('#wisp').onchange=e=>{_wc(e);if(controller&&EpoxyClientClass)controller.setTransport(new EpoxyClientClass({wisp:getWisp()}))};
 
 const chat=$('#chat'),ain=$('#ai-in');let aiBusy=false;
 const AI_MODEL_KEY='nero.ai.model.v1',aiModelSelect=$('#ai-model');let aiModels=[];
