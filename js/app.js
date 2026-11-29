@@ -245,7 +245,7 @@ function getWisp(){return customWisp()||WISP_PROVIDERS[providerIndex()]?.url||WI
 function wispState(){const v=load(WISP_MODE_KEY)==='custom'?customWisp():getWisp();return !v?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
 function wispShow(){
   const mode=$('#wisp-mode')?.value||load(WISP_MODE_KEY)||'auto';
-  const row=$('#wisp-custom-row');if(row)row.hidden=mode!=='custom';
+  const row=$('#wisp-custom-row');if(row){row.hidden=mode!=='custom';row.style.display=mode==='custom'?'flex':'none';}
   const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: automatic failover · Render → Railway';
 }
 function probeWisp(url,timeout=10000){
@@ -273,7 +273,7 @@ async function chooseHealthyWisp(){
   throw new Error('All NERO Wisp providers are unavailable. Please try again in a moment.');
 }
 async function monitorWispProviders(){
-  if(wispFailoverBusy||customWisp()||!controller||!EpoxyClientClass||!WISP_PROVIDERS.length)return;
+  if(wispFailoverBusy||load(WISP_MODE_KEY)==='custom'||!controller||!EpoxyClientClass||!WISP_PROVIDERS.length)return;
   wispFailoverBusy=true;
   try{
     const active=providerIndex(),current=WISP_PROVIDERS[active];
