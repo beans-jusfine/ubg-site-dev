@@ -177,6 +177,9 @@ $('#cloak-about-blank').onclick=()=>{
     doc.open();
     doc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>about:blank</title><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050505}iframe{display:block;width:100%;height:100%;border:0;background:transparent}</style></head><body></body></html>');
     doc.close();
+    const themeBackground=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||getComputedStyle(document.body).backgroundColor||'#050505';
+    doc.documentElement.style.background=themeBackground;
+    doc.body.style.background=themeBackground;
     const frame=doc.createElement('iframe');
     frame.title='NERO';
     frame.allow='fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';
