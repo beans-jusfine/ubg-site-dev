@@ -373,7 +373,7 @@ window.addEventListener('message',event=>{
   if(!movieFrame||event.source!==movieFrame.contentWindow)return;
   if(event.data?.type==='NERO_STELLAR_PLAYER_OPEN')openStellarDirect(event.data.url,event.data.title);
 });
-function setProxyStatus(label,state,title){if(!proxyStatusEl)return;proxyStatusEl.textContent=label;proxyStatusEl.dataset.state=state||'idle';proxyStatusEl.title=title||label;}
+function setProxyStatus(){}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Missing file '+src+'. Did you run the setup and upload the public folder?'));document.head.appendChild(s)})}
 function initProxy(){if(proxyReady)return proxyReady;
 setProxyStatus('Connecting proxy…','pending','Waking and connecting to the NERO proxy');
@@ -627,9 +627,7 @@ const navButtons={};
   navButtons[key]=b;navTools.appendChild(b);
 });
 $('#url').parentElement.insertBefore(navTools,$('#url'));
-proxyStatusEl=document.createElement('button');proxyStatusEl.type='button';proxyStatusEl.className='nero-proxy-status';proxyStatusEl.textContent='Proxy starting…';proxyStatusEl.style.cssText='flex:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--muted,#aaa);border-radius:999px;padding:5px 9px;font:11px/1.2 inherit;white-space:nowrap;cursor:pointer';
-proxyStatusEl.onclick=()=>{if(proxyStatusEl.dataset.state==='error'||proxyStatusEl.dataset.state==='idle')initProxy().catch(e=>toast(e.message));};
-proxyStatusEl.textContent='Proxy not connected';proxyStatusEl.dataset.state='idle';proxyStatusEl.title='Connects when you open a proxied website';$('#url').parentElement.insertBefore(proxyStatusEl,$('#url'));
+// Proxy connects in the background only when a proxied site is opened; no status chip is shown.
 function runNavAction(action){
   if(action==='home'){nav('home');return}
   const t=cT(),frame=t&&proxyFrames.get(t.id),iframe=t&&$('#f'+t.id);
