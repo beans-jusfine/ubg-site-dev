@@ -373,7 +373,23 @@ window.addEventListener('message',event=>{
   if(!movieFrame||event.source!==movieFrame.contentWindow)return;
   if(event.data?.type==='NERO_STELLAR_PLAYER_OPEN')openStellarDirect(event.data.url,event.data.title);
 });
-function setProxyStatus(){}
+const proxyStatusEl=(()=>{
+  const addressBar=$('#url'),toolbar=addressBar?.parentElement;
+  if(!toolbar)return null;
+  const chip=document.createElement('button');
+  chip.type='button';chip.id='nero-proxy-status';chip.className='ghost';
+  chip.textContent='Proxy connecting';chip.title='NERO proxy connection status';
+  chip.setAttribute('aria-live','polite');
+  chip.style.cssText='flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;font-size:11px;white-space:nowrap';
+  const dot=document.createElement('span');dot.style.cssText='width:7px;height:7px;border-radius:50%;background:#d6a84b;display:inline-block';chip.prepend(dot);
+  chip.addEventListener('click',()=>{if(!proxyReady)initProxy().catch(()=>{});else monitorWispProviders()});
+  toolbar.appendChild(chip);chip._dot=dot;return chip;
+})();
+function setProxyStatus(label='Proxy connecting',state='pending',detail='NERO proxy connection status'){
+  if(!proxyStatusEl)return;
+  proxyStatusEl.lastChild.textContent=label;proxyStatusEl.title=detail;proxyStatusEl.dataset.state=state;
+  proxyStatusEl._dot.style.background=state==='ready'?'#39c878':state==='error'?'#e35b5b':'#d6a84b';
+}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Missing file '+src+'. Did you run the setup and upload the public folder?'));document.head.appendChild(s)})}
 function initProxy(){if(proxyReady)return proxyReady;
 setProxyStatus('Connecting proxy…','pending','Waking and connecting to the NERO proxy');
