@@ -114,6 +114,7 @@ tabCloakSet.insertAdjacentHTML('beforeend',
   '<div class="row"><div>upload favicon<small>PNG, JPG, GIF, SVG, or ICO image</small></div><input id="cloak-icon-file" type="file" accept="image/png,image/jpeg,image/gif,image/svg+xml,image/x-icon,.ico" aria-label="Upload favicon" style="max-width:210px"></div>'+
   '<div class="row"><div>preview<small>How the browser tab will be labeled</small></div><div id="cloak-preview" style="display:flex;align-items:center;gap:8px;max-width:220px;overflow:hidden"><img id="cloak-preview-icon" alt="" width="18" height="18" style="object-fit:contain"><span id="cloak-preview-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NERO</span></div></div>'+
   '<div class="ctl" style="justify-content:flex-end;margin-top:12px"><button class="ghost" id="cloak-reset" type="button">Reset</button><button class="btn" id="cloak-apply" type="button">Apply tab style</button></div>'+
+  '<div class="row"><div>about:blank<small>Open NERO in a blank browser tab to hide the site address. Your selected NERO theme stays active.</small></div><button class="btn" id="cloak-about-blank" type="button">Open in about:blank</button></div>'+
   '<p class="memory-note">Custom icons are saved in this browser. Keep uploaded icons reasonably small (under 512 KB).</p></div>'
 );
 tabCloakSet.insertAdjacentHTML('beforeend',
@@ -167,6 +168,26 @@ $('#cloak-apply').onclick=()=>{
   if(icon&&!/^https?:\/\//i.test(icon)&&!/^data:image\/(png|jpeg|gif|svg\+xml|x-icon|vnd\.microsoft\.icon);/i.test(icon)){toast('Use an http(s) image URL or upload an image');return}
   if(icon.length>700000){toast('That favicon is too large');return}
   applyTabCloak(title,icon,true);toast('Tab appearance updated');
+};
+$('#cloak-about-blank').onclick=()=>{
+  const blankWindow=window.open('about:blank','_blank');
+  if(!blankWindow){toast('Pop-up blocked. Allow pop-ups for NERO and try again.');return}
+  try{
+    const doc=blankWindow.document;
+    doc.open();
+    doc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>about:blank</title><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050505}iframe{display:block;width:100%;height:100%;border:0;background:transparent}</style></head><body></body></html>');
+    doc.close();
+    const frame=doc.createElement('iframe');
+    frame.title='NERO';
+    frame.allow='fullscreen; autoplay; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';
+    frame.allowFullscreen=true;
+    frame.src=location.href;
+    doc.body.appendChild(frame);
+    blankWindow.opener=null;
+  }catch(error){
+    try{blankWindow.close()}catch(e){}
+    toast('Could not open the about:blank tab. Try allowing pop-ups.');
+  }
 };
 $('#cloak-reset').onclick=()=>{
   cloakUploadedIcon='';cloakFile.value='';$('#cloak-preset').value='nero';setCloakPreset('nero');applyTabCloak('NERO','',true);toast('Tab appearance reset');
