@@ -504,7 +504,7 @@ function persistTabs(){
   try{localStorage.setItem(TABS_STORAGE_KEY,JSON.stringify({version:1,cur,tabs:tabs.map(t=>({id:t.id,v:t.v,src:t.src||'',u:t.u||'',title:t.title||names[t.v]||'New tab'}))}))}catch(e){}
 }
 const cT=()=>tabs.find(x=>x.id===cur);
-$('nav button[data-v]').forEach(b=>b.onclick=()=>nav(b.dataset.v));
+$$('nav button[data-v]').forEach(b=>b.onclick=()=>nav(b.dataset.v));
 function newTab(v){v=v||'home';const t={id:++nid,v,src:'',u:'',title:names[v]};tabs.push(t);cur=t.id;draw()}
 function nav(v){const t=cT(),f=$('#f'+t.id);if(f)f.remove();proxyFrames.delete(t.id);t.v=v;t.src='';t.u='';t.title=names[v];draw();if(v==='games')initLumin().catch(e=>toast(e.message));if(v==='tube'){const movieFrame=$('#nero-movies-frame');if(movieFrame){proxyFrames.delete('nero-movies');movieFrame.src='https://ubg-site-movies.pages.dev/';movieFrame.title='NERO Movies';movieFrame.allow='fullscreen; autoplay; picture-in-picture';movieFrame.allowFullscreen=true}}}
 function closeTab(id){const i=tabs.findIndex(t=>t.id===id),f=$('#f'+id);if(f)f.remove();proxyFrames.delete(id);tabs.splice(i,1);if(!tabs.length)return newTab();if(cur===id)cur=tabs[Math.max(0,i-1)].id;draw()}
