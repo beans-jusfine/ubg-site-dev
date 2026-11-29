@@ -210,12 +210,64 @@ $('#se').value=ENG[load('fl-se')]?load('fl-se'):'Brave';
 function seLabel(){const p='Search with '+$('#se').value+'…';$('#hs').placeholder=p;$('#hs').setAttribute('aria-label',p)}
 $('#se').onchange=e=>{save('fl-se',e.target.value);seLabel()};seLabel();
 
-function getWisp(){const v=(load('fl-wisp')||'').trim();return v||WISP_URL}
+const WISP_PROVIDERS=(Array.isArray(window.NERO_CONFIG.wisps)?window.NERO_CONFIG.wisps:[]).filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&/^wss:\/\//i.test(x.url));
+const WISP_PROVIDER_KEY='nero.wisp.provider-index.v1';
+const WISP_SETTINGS_RESET_KEY='nero.wisp.settings-reset.v2';
+function providerIndex(){const n=Number(load(WISP_PROVIDER_KEY));return Number.isInteger(n)&&n>=0&&n<WISP_PROVIDERS.length?n:0}
+function customWisp(){const v=(load('fl-wisp')||'').trim();return v&&!WISP_PROVIDERS.some(p=>p.url===v)?v:''}
+function getWisp(){return customWisp()||WISP_PROVIDERS[providerIndex()]?.url||WISP_URL}
 function wispState(){const v=getWisp();return isPlaceholder(v)?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
-function wispShow(){$('#wst').textContent='status: '+wispState()}
-const WISP_SETTINGS_RESET_KEY='nero.wisp.settings-reset.v1';
-if(load(WISP_SETTINGS_RESET_KEY)!=='done'){save('fl-wisp',WISP_URL);save(WISP_SETTINGS_RESET_KEY,'done')}
-$('#wisp').value=load('fl-wisp')||WISP_URL;
+function wispShow(){$('#wst').textContent='status: '+(customWisp()?'custom server':(WISP_PROVIDERS[providerIndex()]?.name||'Render')+' (automatic failover)')}
+function probeWisp(url,timeout=10000){
+  return new Promise(resolve=>{
+    let settled=false,ws;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);try{ws?.close()}catch(e){}resolve(ok)};
+    const timer=setTimeout(()=>finish(false),timeout);
+    try{ws=new WebSocket(url);ws.onopen=()=>finish(true);ws.onerror=()=>finish(false);ws.onclose=()=>finish(false)}catch(e){finish(false)}
+  });
+}
+let wispFailoverBusy=false;
+async function chooseHealthyWisp(){
+  const custom=customWisp();
+  if(custom){if(await probeWisp(custom))return custom;throw new Error('Custom Wisp server did not respond. Clear the custom URL to use automatic failover.')}
+  const start=providerIndex();
+  for(let offset=0;offset<WISP_PROVIDERS.length;offset++){
+    const index=(start+offset)%WISP_PROVIDERS.length,provider=WISP_PROVIDERS[index];
+    if(await probeWisp(provider.url)){
+      save(WISP_PROVIDER_KEY,String(index));wispShow();
+      if(index!==start)toast('Switched to '+provider.name+' Wisp');
+      return provider.url;
+    }
+  }
+  throw new Error('All NERO Wisp providers are unavailable. Please try again in a moment.');
+}
+async function monitorWispProviders(){
+  if(wispFailoverBusy||customWisp()||!controller||!EpoxyClientClass||!WISP_PROVIDERS.length)return;
+  wispFailoverBusy=true;
+  try{
+    const active=providerIndex(),current=WISP_PROVIDERS[active];
+    if(current&&await probeWisp(current.url,7000))return;
+    for(let offset=1;offset<WISP_PROVIDERS.length;offset++){
+      const index=(active+offset)%WISP_PROVIDERS.length,provider=WISP_PROVIDERS[index];
+      if(await probeWisp(provider.url,7000)){
+        controller.setTransport(new EpoxyClientClass({wisp:provider.url}));
+        save(WISP_PROVIDER_KEY,String(index));wispShow();
+        setProxyStatus('Proxy switched to '+provider.name,'ready','The previous Wisp provider stopped responding; NERO switched providers.');
+        toast('Wisp failover: '+provider.name+' is now active');
+        return;
+      }
+    }
+    setProxyStatus('Proxy offline','error','All NERO Wisp providers failed their health checks.');
+  }finally{wispFailoverBusy=false}
+}
+
+if(load(WISP_SETTINGS_RESET_KEY)!=='done'){
+  const old=(load('fl-wisp')||'').trim();
+  if(!old||WISP_PROVIDERS.some(p=>p.url===old)||old==='wss://ubg-site-wisp.onrender.com/wisp/')save('fl-wisp','');
+  save(WISP_PROVIDER_KEY,'0');save(WISP_SETTINGS_RESET_KEY,'done');
+}
+$('#wisp').value=customWisp();
+$('#wisp').placeholder='Automatic: Render → Fly.io → Railway';
 $('#wisp').onchange=e=>{const v=e.target.value.trim();if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','')}else save('fl-wisp',v);wispShow()};
 wispShow();
 /* Remove the retired proxy-engine selector from older cached app markup. */
@@ -281,8 +333,8 @@ function loadScript(src){return new Promise((res,rej)=>{const s=document.createE
 function initProxy(){if(proxyReady)return proxyReady;
 setProxyStatus('Connecting proxy…','pending','Waking and connecting to the NERO proxy');
 proxyReady=(async()=>{
-const w=getWisp();
-if(isPlaceholder(w)||!/^wss:\/\//i.test(w))throw new Error('Set a valid wss:// Wisp address in Settings first');
+const w=await chooseHealthyWisp();
+if(isPlaceholder(w)||!/^wss:\/\//i.test(w))throw new Error('No NERO Wisp providers are configured.');
 if(!('serviceWorker' in navigator))throw new Error('Service workers need https (or localhost)');
 const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});
 await navigator.serviceWorker.ready;
@@ -322,6 +374,7 @@ persistCookieJar();
 setInterval(persistCookieJar,5000);
 addEventListener('pagehide',persistCookieJar);
 setInterval(()=>navigator.serviceWorker.controller?.postMessage('keepalive'),15000);
+setInterval(monitorWispProviders,30000);
 markProxyActivity();
 setProxyStatus('Proxy ready','ready','NERO proxy is connected');
 })();
