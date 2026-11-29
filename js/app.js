@@ -400,7 +400,7 @@ function readSavedTabs(){
     if(!saved||!Array.isArray(saved.tabs))return null;
     const valid=saved.tabs.filter(t=>t&&Number.isSafeInteger(t.id)&&['home','tube','games','chat','ai','settings','site'].includes(t.v));
     if(!valid.length)return null;
-    return {tabs:valid.map(t=>({id:t.id,v:t.v,src:t.v==='site'&&/^https?:\\/\\//i.test(t.src||'')?t.src:'',u:t.v==='site'&&/^https?:\\/\\//i.test(t.u||'')?t.u:'',title:String(t.title||names[t.v]||'New tab').slice(0,80)})),cur:valid.some(t=>t.id===saved.cur)?saved.cur:valid[0].id};
+    return {tabs:valid.map(t=>({id:t.id,v:t.v,src:t.v==='site'&&/^https?:\/\//i.test(t.src||'')?t.src:'',u:t.v==='site'&&/^https?:\/\//i.test(t.u||'')?t.u:'',title:String(t.title||names[t.v]||'New tab').slice(0,80)})),cur:valid.some(t=>t.id===saved.cur)?saved.cur:valid[0].id};
   }catch(e){return null}
 }
 let tabs=[],cur=0,nid=0;
@@ -564,7 +564,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Tab'||e.key==='PageDown'||e.key==='PageUp'){
     e.preventDefault();if(tabs.length<2)return;
     const i=tabs.findIndex(x=>x.id===cur),step=(e.shiftKey||e.key==='PageUp')?-1:1;
-    cur=tabs[(i+step+tabs.length)%tabs.length].id;draw();return;
+    cur=tabs[(i+step+tabs.length)%tabs.length].id;draw();const active=cT();if(active?.v==='site'&&!$('#f'+active.id))restoreActiveSiteTab(active);return;
   }
   if(e.key.toLowerCase()==='l'&&!typing){e.preventDefault();$('#url').focus();$('#url').select()}
 });
