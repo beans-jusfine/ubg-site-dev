@@ -291,7 +291,7 @@ if(load(WISP_SETTINGS_RESET_KEY)!=='done'){
   save(WISP_PROVIDER_KEY,'0');save(WISP_SETTINGS_RESET_KEY,'done');
 }
 $('#wisp').value=customWisp();
-$('#wisp').placeholder='Automatic: Render → Fly.io → Railway';
+$('#wisp').placeholder='Automatic: Render → Railway';
 $('#wisp').onchange=e=>{const v=e.target.value.trim();if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','')}else save('fl-wisp',v);wispShow()};
 wispShow();
 /* Remove the retired proxy-engine selector from older cached app markup. */
