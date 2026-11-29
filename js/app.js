@@ -74,7 +74,7 @@ function updateNeroThemeFavicon(){
   if(!link){link=document.createElement('link');link.id='nero-tab-cloak-icon';link.rel='icon';document.head.appendChild(link)}
   let saved=null;try{saved=JSON.parse(load(TAB_CLOAK_KEY)||'null')}catch(e){}
   if(!saved||(saved.title==='NERO'&&!saved.icon)){
-    link.href=load(NERO_THEME_KEY)==='aero-glass'?'/favicon-aero.ico':'/favicon-default.ico';
+    link.href=load(NERO_THEME_KEY)==='aero-glass'?'/favicon-aero.ico?v=1.2.0':'/favicon-default.ico?v=1.2.0';
     link.type='image/x-icon';
   }
 }
@@ -146,7 +146,7 @@ function applyTabCloak(title,icon,persist=true){
   title=(String(title||'NERO').trim().slice(0,60)||'NERO');
   document.title=title;
   if(icon){cloakIconLink.href=icon;cloakIconLink.type=icon.startsWith('data:image/svg+xml')?'image/svg+xml':(icon.startsWith('data:image/png')?'image/png':'')}
-  else{cloakIconLink.href=load(NERO_THEME_KEY)==='aero-glass'?'/favicon-aero.ico':'/favicon-default.ico';cloakIconLink.type='image/x-icon'}
+  else{cloakIconLink.href=load(NERO_THEME_KEY)==='aero-glass'?'/favicon-aero.ico?v=1.2.0':'/favicon-default.ico?v=1.2.0';cloakIconLink.type='image/x-icon'}
   if(persist){try{localStorage.setItem(TAB_CLOAK_KEY,JSON.stringify({title,icon:icon||''}))}catch(e){toast('Could not save tab style in this browser')}}
 }
 function setCloakPreset(key){
