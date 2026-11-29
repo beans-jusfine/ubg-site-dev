@@ -522,8 +522,8 @@ function persistTabs(){
 const cT=()=>tabs.find(x=>x.id===cur);
 $$('nav button[data-v]').forEach(b=>b.onclick=()=>nav(b.dataset.v));
 function newTab(v){v=v||'home';const t={id:++nid,v,src:'',u:'',title:names[v]};tabs.push(t);cur=t.id;draw()}
-function nav(v){const t=cT(),f=$('#f'+t.id);if(f)f.remove();proxyFrames.delete(t.id);t.v=v;t.src='';t.u='';t.title=names[v];draw();if(v==='games')initLumin().catch(e=>toast(e.message));if(v==='tube'){const movieFrame=$('#nero-movies-frame');if(movieFrame){proxyFrames.delete('nero-movies');movieFrame.src='https://ubg-site-movies.pages.dev/';movieFrame.title='NERO Movies';movieFrame.allow='fullscreen; autoplay; picture-in-picture';movieFrame.allowFullscreen=true}}}
-function closeTab(id){const i=tabs.findIndex(t=>t.id===id),f=$('#f'+id);if(f)f.remove();proxyFrames.delete(id);tabs.splice(i,1);if(!tabs.length)return newTab();if(cur===id)cur=tabs[Math.max(0,i-1)].id;draw()}
+function nav(v){const t=cT(),f=$('#f'+t.id);clearProxyPageCheck(t.id);proxyPageAttempts.delete(t.id);if(f)f.remove();proxyFrames.delete(t.id);t.v=v;t.src='';t.u='';t.title=names[v];draw();if(v==='games')initLumin().catch(e=>toast(e.message));if(v==='tube'){const movieFrame=$('#nero-movies-frame');if(movieFrame){proxyFrames.delete('nero-movies');movieFrame.src='https://ubg-site-movies.pages.dev/';movieFrame.title='NERO Movies';movieFrame.allow='fullscreen; autoplay; picture-in-picture';movieFrame.allowFullscreen=true}}}
+function closeTab(id){const i=tabs.findIndex(t=>t.id===id),f=$('#f'+id);clearProxyPageCheck(id);proxyPageAttempts.delete(id);if(f)f.remove();proxyFrames.delete(id);tabs.splice(i,1);if(!tabs.length)return newTab();if(cur===id)cur=tabs[Math.max(0,i-1)].id;draw()}
 
 function renameTab(id){
   const t=tabs.find(x=>x.id===id);if(!t)return;
@@ -545,11 +545,11 @@ function duplicateTab(id){
 }
 function closeOtherTabs(id){
   const keep=tabs.find(x=>x.id===id);if(!keep)return;
-  tabs.filter(x=>x.id!==id).forEach(x=>{const frame=$('#f'+x.id);if(frame)frame.remove();proxyFrames.delete(x.id)});
+  tabs.filter(x=>x.id!==id).forEach(x=>{clearProxyPageCheck(x.id);proxyPageAttempts.delete(x.id);const frame=$('#f'+x.id);if(frame)frame.remove();proxyFrames.delete(x.id)});
   tabs=[keep];cur=id;draw();
 }
 function closeAllTabs(){
-  tabs.forEach(x=>{const frame=$('#f'+x.id);if(frame)frame.remove();proxyFrames.delete(x.id)});
+  tabs.forEach(x=>{clearProxyPageCheck(x.id);proxyPageAttempts.delete(x.id);const frame=$('#f'+x.id);if(frame)frame.remove();proxyFrames.delete(x.id)});
   tabs=[];cur=0;newTab('home');
 }
 const tabMenu=document.createElement('div');
@@ -587,6 +587,64 @@ k.onclick=e=>{e.stopPropagation();closeTab(x.id)};b.onclick=()=>{cur=x.id;draw()
 function norm(v){v=v.trim();if(/^https?:\/\//i.test(v))return v;return(/\s/.test(v)||!v.includes('.'))?eng(v):'https://'+v}
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',10000)}
 function ext(u){const w=window.open(u,'_blank');if(w)w.opener=null;else toast('Pop-up blocked. Copy this link and open it: '+u)}
+const PROXY_PAGE_TIMEOUT=25000;
+const proxyPageTimers=new Map();
+const proxyPageAttempts=new Map();
+function clearProxyPageCheck(tabId){
+  const timer=proxyPageTimers.get(tabId);
+  if(timer)clearTimeout(timer);
+  proxyPageTimers.delete(tabId);
+}
+function scheduleProxyPageCheck(tabId,url){
+  clearProxyPageCheck(tabId);
+  const timer=setTimeout(()=>inspectProxyPage(tabId,url),PROXY_PAGE_TIMEOUT);
+  proxyPageTimers.set(tabId,timer);
+}
+async function inspectProxyPage(tabId,url){
+  proxyPageTimers.delete(tabId);
+  if(load(WISP_MODE_KEY)==='custom'||!controller||!EpoxyClientClass)return;
+  const tab=tabs.find(item=>item.id===tabId),iframe=$('#f'+tabId);
+  if(!tab||tab.v!=='site'||tab.src!==url||!iframe||tabId!==cur)return;
+  let failed=false,reason='';
+  try{
+    const doc=iframe.contentDocument;
+    const body=doc?.body;
+    const pageText=(body?.innerText||body?.textContent||'').toLowerCase();
+    const suspended=/\b(suspended|service unavailable|application unavailable|app unavailable|temporarily unavailable|waking up|sleeping|account is inactive)\b/.test(pageText);
+    const blank=!!doc&&doc.readyState==='complete'&&!!body&&!pageText.trim()&&body.children.length===0;
+    failed=suspended||blank;
+    reason=suspended?'The page displayed a suspended/unavailable screen.':'The page stayed blank for 25 seconds.';
+  }catch(error){
+    // Cross-origin pages cannot be inspected; don't mistake an access restriction for a blank page.
+    return;
+  }
+  if(!failed){proxyPageAttempts.delete(tabId);return}
+  const attempted=proxyPageAttempts.get(tabId)||[providerIndex()];
+  if(attempted.length>=WISP_PROVIDERS.length){
+    toast('All Wisp providers were tried, but '+(tab.title||'this page')+' still did not load.');
+    setProxyStatus('Page failed to load','error',reason+' All automatic Wisp providers have been tried.');
+    return;
+  }
+  for(let offset=1;offset<=WISP_PROVIDERS.length;offset++){
+    const index=(providerIndex()+offset)%WISP_PROVIDERS.length;
+    if(attempted.includes(index))continue;
+    const provider=WISP_PROVIDERS[index];
+    if(!await probeWisp(provider.url,7000))continue;
+    controller.setTransport(new EpoxyClientClass({wisp:provider.url}));
+    save(WISP_PROVIDER_KEY,String(index));wispShow();
+    attempted.push(index);proxyPageAttempts.set(tabId,attempted);
+    setProxyStatus('Retrying with '+provider.name,'pending',reason+' Switching Wisp providers.');
+    toast(reason+' Switching to '+provider.name+'…');
+    const frame=proxyFrames.get(tabId);
+    if(frame&&typeof frame.go==='function'){
+      frame.go(url);
+      scheduleProxyPageCheck(tabId,url);
+      return;
+    }
+  }
+  toast('No alternate Wisp provider responded. Try Reload in a moment.');
+  setProxyStatus('Proxy providers unavailable','error','No alternate Wisp provider responded to the health check.');
+}
 function siteTab(v){let t=cT();if(t.v!=='home'&&t.v!=='site'){newTab();t=cT()}
 let h=v;try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){}
 t.v='site';t.src=v;t.u=v;t.title=h;let f=$('#f'+t.id),frame=proxyFrames.get(t.id);
@@ -597,7 +655,10 @@ if(isDirectEmbedAddress(v)||isNeroAppAddress(v)){
 proxyFrames.delete(t.id);t.direct=true;t.engine='direct';f.src=v;
 }else{
 if(t.direct||!frame){frame=controller.createFrame(f);proxyFrames.set(t.id,frame);t.direct=false}
-t.engine='scramjet';frame.go(v);
+t.engine='scramjet';
+proxyPageAttempts.set(t.id,[providerIndex()]);
+frame.go(v);
+scheduleProxyPageCheck(t.id,v);
 }
 f.title=h;draw()}
 function isYoutubeAddress(raw){let value=String(raw||'').trim();if(!value)return false;try{const u=new URL(/^\/\//.test(value)?'https:'+value:/^[a-z][a-z0-9+.-]*:\/\//i.test(value)?value:'https://'+value);const host=u.hostname.toLowerCase().replace(/\.$/,'');return /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(host)}catch(e){return false}}
