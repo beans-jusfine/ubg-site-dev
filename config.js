@@ -1,6 +1,11 @@
 /* NERO service configuration */
 window.NERO_CONFIG = Object.freeze({
-  wisp: 'wss://nero-wisp-production.up.railway.app/wisp/',
+  wisp: 'wss://nero-wisp.onrender.com/wisp/',
+  wisps: Object.freeze([
+    { name: 'Render', url: 'wss://nero-wisp.onrender.com/wisp/' },
+    { name: 'Fly.io', url: 'wss://ubg-site-cf-wisp.fly.dev/wisp/' },
+    { name: 'Railway', url: 'wss://nero-wisp-production.up.railway.app/wisp/' }
+  ]),
   ai: 'https://nero-ai-fl.jason294022.workers.dev/',
   supabaseUrl: 'https://rxifrrzyqomzmrtpvhyl.supabase.co',
   supabaseKey: 'sb_publishable_jbpzE10aJ91jYQcWP-vt5A_yuH3jBNl',
