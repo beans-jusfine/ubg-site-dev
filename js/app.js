@@ -7,7 +7,6 @@ const WISP_URL=window.NERO_CONFIG.wisp;
 const AI_URL=window.NERO_CONFIG.ai;
 const isPlaceholder=u=>/YOUR-/.test(u);
 function show(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id===(v==='games'?'games-view':v==='chat'?'chat-view':v)));$$('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-$$('nav button[data-v]').forEach(b=>b.onclick=()=>nav(b.dataset.v));
 let luminPromise=null,luminInitialized=false;
 async function initLumin(){
   if(luminInitialized)return;
@@ -298,16 +297,17 @@ if(load(WISP_SETTINGS_RESET_KEY)!=='done'){
   save(WISP_PROVIDER_KEY,'0');save(WISP_SETTINGS_RESET_KEY,'done');
 }
 const wispModeControl=$('#wisp-mode');
-$('#wisp').value=customWisp();
-wispModeControl.value=load(WISP_MODE_KEY)||'auto';
+const wispUrlControl=$('#wisp');
+if(wispUrlControl)wispUrlControl.value=customWisp();
+if(wispModeControl)wispModeControl.value=load(WISP_MODE_KEY)||'auto';
 wispShow();
-wispModeControl.onchange=e=>{
+if(wispModeControl)wispModeControl.onchange=e=>{
   const mode=e.target.value==='custom'?'custom':'auto';
   save(WISP_MODE_KEY,mode);
   if(mode==='auto')save('fl-wisp','');
   wispShow();
 };
-$('#wisp').onchange=e=>{
+if(wispUrlControl)wispUrlControl.onchange=e=>{
   const v=e.target.value.trim();
   if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','');toast('Custom Wisp URL must start with wss://')}
   else save('fl-wisp',v);
@@ -504,6 +504,7 @@ function persistTabs(){
   try{localStorage.setItem(TABS_STORAGE_KEY,JSON.stringify({version:1,cur,tabs:tabs.map(t=>({id:t.id,v:t.v,src:t.src||'',u:t.u||'',title:t.title||names[t.v]||'New tab'}))}))}catch(e){}
 }
 const cT=()=>tabs.find(x=>x.id===cur);
+$('nav button[data-v]').forEach(b=>b.onclick=()=>nav(b.dataset.v));
 function newTab(v){v=v||'home';const t={id:++nid,v,src:'',u:'',title:names[v]};tabs.push(t);cur=t.id;draw()}
 function nav(v){const t=cT(),f=$('#f'+t.id);if(f)f.remove();proxyFrames.delete(t.id);t.v=v;t.src='';t.u='';t.title=names[v];draw();if(v==='games')initLumin().catch(e=>toast(e.message));if(v==='tube'){const movieFrame=$('#nero-movies-frame');if(movieFrame){proxyFrames.delete('nero-movies');movieFrame.src='https://ubg-site-movies.pages.dev/';movieFrame.title='NERO Movies';movieFrame.allow='fullscreen; autoplay; picture-in-picture';movieFrame.allowFullscreen=true}}}
 function closeTab(id){const i=tabs.findIndex(t=>t.id===id),f=$('#f'+id);if(f)f.remove();proxyFrames.delete(id);tabs.splice(i,1);if(!tabs.length)return newTab();if(cur===id)cur=tabs[Math.max(0,i-1)].id;draw()}
