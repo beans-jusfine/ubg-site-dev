@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#050505">
   <link rel="icon" type="image/x-icon" href="/favicon-default.ico">
   <title>NERO</title>
-  <link rel="stylesheet" href="/css/app.css?v=20261128n">
-  <script src="/config.js?v=20261128n" defer></script>
-  <script src="/js/pages.js?v=20261128n" defer></script>
-  <script src="/js/app.js?v=20261128n" defer></script>
+  <link rel="stylesheet" href="/css/app.css?v=20261128o">
+  <script src="/config.js?v=20261128o" defer></script>
+  <script src="/js/pages.js?v=20261128o" defer></script>
+  <script src="/js/app.js?v=20261128o" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
   <script src="/js/account.js" defer></script>
   <script src="/js/global-chat.js" defer></script>
@@ -108,18 +108,7 @@
     if(tabBar)new MutationObserver(()=>{if(document.getElementById('url')?.value.startsWith('http'))recordRecent()}).observe(tabBar,{childList:true,subtree:true});
     drawRecent();
     const sites=document.getElementById('sites'),siteView=document.getElementById('site');
-    function stateView(kind,title,message,action){
-      if(!sites)return;let box=document.getElementById('nero-page-state');
-      if(!box){box=document.createElement('div');box.id='nero-page-state';box.className='nero-page-state';sites.appendChild(box)}
-      box.replaceChildren();if(kind==='loading'){const spin=document.createElement('div');spin.className='nero-spinner';box.appendChild(spin)}
-      const strong=document.createElement('strong');strong.textContent=title;const p=document.createElement('p');p.textContent=message;box.append(strong,p);
-      if(action){const actions=document.createElement('div');actions.className='nero-state-actions';const b=document.createElement('button');b.className='ghost';b.type='button';b.textContent=action.label;b.onclick=action.run;actions.appendChild(b);box.appendChild(actions)}
-      box.hidden=false;
-    }
-    function clearState(){const box=document.getElementById('nero-page-state');if(box)box.hidden=true}
-    const proxyButton=document.querySelector('.nero-proxy-status');
-    if(proxyButton){const syncProxyState=()=>{const state=proxyButton.dataset.state;if(state==='pending')stateView('loading','Connecting to NERO proxy','Waking the proxy and preparing the secure browser session…');else if(state==='error')stateView('error','Proxy connection failed',proxyButton.title||'Check your Wisp server settings and try again.');else if(state==='ready'||state==='idle')clearState()};const observer=new MutationObserver(syncProxyState);observer.observe(proxyButton,{attributes:true,attributeFilter:['data-state']});syncProxyState()}
-    if(siteView){const hint=document.createElement('p');hint.className='customization-note';hint.textContent='If a website stays blank, try Reload or check the proxy connection status above.';siteView.appendChild(hint)}
+    if(siteView){const hint=document.createElement('p');hint.className='customization-note';hint.textContent='If a website stays blank, try Reload or open it in a browser tab.';siteView.appendChild(hint)}
   });
   </script>
 </head>
