@@ -319,7 +319,7 @@ if(wispUrlControl)wispUrlControl.onchange=e=>{
 $('#nero-proxy-engine')?.closest('.row')?.remove();
 window.FERNLIGHT={get wispUrl(){return getWisp()}};
 
-let proxyReady=null,controller=null,EpoxyClientClass=null,proxyStatusEl=null;
+let proxyReady=null,controller=null,EpoxyClientClass=null;
 const proxyFrames=new Map();
 const PROXY_ACTIVITY_KEY='nero.proxy.last-active.v1';
 const PROXY_IDLE_LIMIT=30000;
