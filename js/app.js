@@ -236,12 +236,18 @@ $('#se').onchange=e=>{save('fl-se',e.target.value);seLabel()};seLabel();
 
 const WISP_PROVIDERS=(Array.isArray(window.NERO_CONFIG.wisps)?window.NERO_CONFIG.wisps:[]).filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string'&&/^wss:\/\//i.test(x.url));
 const WISP_PROVIDER_KEY='nero.wisp.provider-index.v1';
+const WISP_MODE_KEY='nero.wisp.mode.v1';
 const WISP_SETTINGS_RESET_KEY='nero.wisp.settings-reset.v2';
 function providerIndex(){const n=Number(load(WISP_PROVIDER_KEY));return Number.isInteger(n)&&n>=0&&n<WISP_PROVIDERS.length?n:0}
-function customWisp(){const v=(load('fl-wisp')||'').trim();return v&&!WISP_PROVIDERS.some(p=>p.url===v)?v:''}
+if(load(WISP_MODE_KEY)!=='auto'&&load(WISP_MODE_KEY)!=='custom')save(WISP_MODE_KEY,(load('fl-wisp')||'').trim()?'custom':'auto');
+function customWisp(){const v=(load('fl-wisp')||'').trim();return load(WISP_MODE_KEY)==='custom'&&v&&!WISP_PROVIDERS.some(p=>p.url===v)?v:''}
 function getWisp(){return customWisp()||WISP_PROVIDERS[providerIndex()]?.url||WISP_URL}
-function wispState(){const v=getWisp();return isPlaceholder(v)?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
-function wispShow(){$('#wst').textContent='status: '+(customWisp()?'custom server':(WISP_PROVIDERS[providerIndex()]?.name||'Render')+' (automatic failover)')}
+function wispState(){const v=load(WISP_MODE_KEY)==='custom'?customWisp():getWisp();return !v?'not set':!/^wss:\/\//i.test(v)?'invalid, must start with wss://':'ready'}
+function wispShow(){
+  const mode=$('#wisp-mode')?.value||load(WISP_MODE_KEY)||'auto';
+  const row=$('#wisp-custom-row');if(row)row.hidden=mode!=='custom';
+  const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: automatic failover · Render → Railway';
+}
 function probeWisp(url,timeout=10000){
   return new Promise(resolve=>{
     let settled=false,ws;
@@ -252,8 +258,9 @@ function probeWisp(url,timeout=10000){
 }
 let wispFailoverBusy=false;
 async function chooseHealthyWisp(){
-  const custom=customWisp();
-  if(custom){if(await probeWisp(custom))return custom;throw new Error('Custom Wisp server did not respond. Clear the custom URL to use automatic failover.')}
+  const customMode=load(WISP_MODE_KEY)==='custom',custom=customWisp();
+  if(customMode&&!custom)throw new Error('Enter a custom Wisp server URL beginning with wss://, or switch back to automatic.');
+  if(customMode){if(await probeWisp(custom))return custom;throw new Error('Custom Wisp server did not respond. Check the URL or switch back to automatic.')}
   const start=providerIndex();
   for(let offset=0;offset<WISP_PROVIDERS.length;offset++){
     const index=(start+offset)%WISP_PROVIDERS.length,provider=WISP_PROVIDERS[index];
@@ -290,10 +297,22 @@ if(load(WISP_SETTINGS_RESET_KEY)!=='done'){
   if(!old||WISP_PROVIDERS.some(p=>p.url===old)||old==='wss://ubg-site-wisp.onrender.com/wisp/')save('fl-wisp','');
   save(WISP_PROVIDER_KEY,'0');save(WISP_SETTINGS_RESET_KEY,'done');
 }
+const wispModeControl=$('#wisp-mode');
 $('#wisp').value=customWisp();
-$('#wisp').placeholder='Automatic: Render → Railway';
-$('#wisp').onchange=e=>{const v=e.target.value.trim();if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','')}else save('fl-wisp',v);wispShow()};
+wispModeControl.value=load(WISP_MODE_KEY)||'auto';
 wispShow();
+wispModeControl.onchange=e=>{
+  const mode=e.target.value==='custom'?'custom':'auto';
+  save(WISP_MODE_KEY,mode);
+  if(mode==='auto')save('fl-wisp','');
+  wispShow();
+};
+$('#wisp').onchange=e=>{
+  const v=e.target.value.trim();
+  if(v&&!/^wss:\/\//i.test(v)){e.target.value='';save('fl-wisp','');toast('Custom Wisp URL must start with wss://')}
+  else save('fl-wisp',v);
+  wispShow();
+};
 /* Remove the retired proxy-engine selector from older cached app markup. */
 $('#nero-proxy-engine')?.closest('.row')?.remove();
 window.FERNLIGHT={get wispUrl(){return getWisp()}};
