@@ -403,23 +403,20 @@ await navigator.serviceWorker.ready;
 const appUrl=new URL(location.href);
 const workerScope=new URL(reg.scope);
 if(workerScope.origin!==appUrl.origin||!appUrl.pathname.startsWith(workerScope.pathname))throw new Error('Scramjet service worker scope does not cover this NERO page.');
-// A newly activated worker may not control the first page load until navigation.
-// Ask the browser to check for an updated worker, then perform at most one reload
-// in this tab so clients.claim() can take control before Scramjet starts routing.
+// Ask the browser to check for an updated worker, then wait briefly for it
+// to take control. Never reload the NERO app automatically when proxy setup fails.
 await reg.update().catch(()=>{});
 let serviceworker=navigator.serviceWorker.controller;
 if(!serviceworker){
-const reloadKey='nero.scramjet.controller-reload.v1';
-let alreadyRetried=false;
-try{alreadyRetried=sessionStorage.getItem(reloadKey)==='1'}catch(e){}
-if(!alreadyRetried){
-try{sessionStorage.setItem(reloadKey,'1')}catch(e){}
-location.reload();
-throw new Error('Reloading once so the Scramjet service worker can take control.');
+  await new Promise(resolve=>{
+    let settled=false;
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',finish);resolve()};
+    const timer=setTimeout(finish,5000);
+    navigator.serviceWorker.addEventListener('controllerchange',finish);
+  });
+  serviceworker=navigator.serviceWorker.controller;
 }
-throw new Error('Scramjet is installed but still does not control this page after one reload. Check that /sw.js is served from this origin with scope /.');
-}
-try{sessionStorage.removeItem('nero.scramjet.controller-reload.v1')}catch(e){}
+if(!serviceworker)throw new Error('Scramjet is installed, but its service worker has not taken control yet. Refresh NERO once, then retry the proxy.');
 serviceworker.postMessage({type:'NERO_ADBLOCK',enabled:adBlockEnabled});
 for(const src of ['/scram/scramjet.js','/controller/controller.api.js','/utils/scramjet-utils.js'])await loadScript(src);
 const api=window.$scramjetController;
