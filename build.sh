@@ -69,6 +69,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'NERO_CLAIM_CLIENT') {
+    event.waitUntil(self.clients.claim());
+  }
+});
+
 SW
 
 rm -rf .scramjet-source .scramjet-build

@@ -429,20 +429,26 @@ await navigator.serviceWorker.ready;
 const appUrl=new URL(location.href);
 const workerScope=new URL(reg.scope);
 if(workerScope.origin!==appUrl.origin||!appUrl.pathname.startsWith(workerScope.pathname))throw new Error('Scramjet service worker scope does not cover this NERO page.');
-// Ask the browser to check for an updated worker, then wait briefly for it
-// to take control. Never reload the NERO app automatically when proxy setup fails.
+// Ensure the active worker claims this already-open NERO tab. This avoids
+// telling users to refresh just to complete first-time service-worker setup.
 await reg.update().catch(()=>{});
 let serviceworker=navigator.serviceWorker.controller;
 if(!serviceworker){
+  const active=reg.active;
+  if(active?.state==='activated')active.postMessage({type:'NERO_CLAIM_CLIENT'});
   await new Promise(resolve=>{
     let settled=false;
     const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',finish);resolve()};
-    const timer=setTimeout(finish,12000);
+    const timer=setTimeout(finish,10000);
     navigator.serviceWorker.addEventListener('controllerchange',finish);
+    if(navigator.serviceWorker.controller)finish();
   });
   serviceworker=navigator.serviceWorker.controller;
 }
-if(!serviceworker)throw new Error('Scramjet is installed, but its service worker has not taken control yet. Refresh NERO once, then retry the proxy.');
+if(!serviceworker){
+  const state=reg.active?.state||reg.installing?.state||reg.waiting?.state||'not active';
+  throw new Error('Scramjet service worker is '+state+' but this tab is not controlled. Try the proxy again in a few seconds; NERO will not reload.');
+}
 serviceworker.postMessage({type:'NERO_ADBLOCK',enabled:adBlockEnabled});
 for(const src of ['/scram/scramjet.js','/controller/controller.api.js','/utils/scramjet-utils.js'])await loadScript(src);
 const api=window.$scramjetController;
