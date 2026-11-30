@@ -11526,7 +11526,7 @@ main>#chat-view.view.on{
 #home .nero-home-logo{position:relative;display:inline-block}
 #home .nero-holiday-n{position:relative;display:inline-block}
 #home .nero-santa-hat{
-  position:absolute;z-index:2;left:2px;top:-.34em;width:.58em;height:.34em;
+  position:absolute;z-index:2;left:-.02em;top:-.20em;width:.62em;height:.34em;
   background:#c8323e;border-radius:85% 15% 0 0;
   transform:rotate(-19deg);transform-origin:bottom left;
   box-shadow:inset 0 -2px 0 #a51f2c;
