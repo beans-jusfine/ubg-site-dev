@@ -258,7 +258,7 @@ function probeWisp(url,timeout=10000){
 async function wakeRenderWisp(url){
   let target;
   try{target=new URL(url);if(target.protocol==='wss:')target.protocol='https:'}catch(e){return}
-  if(!/\\.onrender\\.com$/i.test(target.hostname))return;
+  if(!/\.onrender\.com$/i.test(target.hostname))return;
   // Render's free instances sleep when idle. A plain HTTPS request wakes the
   // service before the WebSocket health check, which otherwise reports it offline.
   const wakeController=new AbortController();
