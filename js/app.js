@@ -252,7 +252,19 @@ function probeWisp(url,timeout=10000){
     let settled=false,ws;
     const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);try{ws?.close()}catch(e){}resolve(ok)};
     const timer=setTimeout(()=>finish(false),timeout);
-    try{ws=new WebSocket(url);ws.onopen=()=>finish(true);ws.onerror=()=>finish(false);ws.onclose=()=>finish(false)}catch(e){finish(false)}
+    try{
+      ws=new WebSocket(url);
+      ws.binaryType='arraybuffer';
+      ws.onmessage=event=>{
+        if(!(event.data instanceof ArrayBuffer)||event.data.byteLength<5){finish(false);return}
+        const packet=new DataView(event.data);
+        // A Wisp v1 CONTINUE for connection stream 0 proves that the
+        // server completed its protocol handshake, not merely TCP upgrade.
+        finish(packet.getUint8(0)===3&&packet.getUint32(1,true)===0);
+      };
+      ws.onerror=()=>finish(false);
+      ws.onclose=()=>finish(false);
+    }catch(e){finish(false)}
   });
 }
 async function wakeRenderWisp(url){
@@ -425,7 +437,7 @@ if(!serviceworker){
   await new Promise(resolve=>{
     let settled=false;
     const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',finish);resolve()};
-    const timer=setTimeout(finish,5000);
+    const timer=setTimeout(finish,12000);
     navigator.serviceWorker.addEventListener('controllerchange',finish);
   });
   serviceworker=navigator.serviceWorker.controller;
@@ -651,17 +663,23 @@ async function inspectProxyPage(tabId,url){
     attempted.push(index);proxyPageAttempts.set(tabId,attempted);
     setProxyStatus('Retrying with '+provider.name,'pending',reason+' Switching Wisp providers.');
     toast(reason+' Switching to '+provider.name+'…');
-    const frame=proxyFrames.get(tabId);
-    if(frame&&typeof frame.go==='function'){
-      frame.go(url);
-      scheduleProxyPageCheck(tabId,url);
-      return;
-    }
+    // Do not reload the user's page during automatic failover. The new
+    // transport is ready for the next navigation; let the user retry this
+    // tab with the browser Reload control if its current load stalled.
+    toast('Wisp switched to '+provider.name+'. Press Reload to retry this page.'); 
+    return;
   }
   toast('No alternate Wisp provider responded. Try Reload in a moment.');
   setProxyStatus('Proxy providers unavailable','error','No alternate Wisp provider responded to the health check.');
 }
-function siteTab(v){let t=cT();if(t.v!=='home'&&t.v!=='site'){newTab();t=cT()}
+function siteTab(v){
+if(isNeroAppAddress(v)){
+  const active=cT();
+  if(active?.v!=='home')newTab('home');else draw();
+  toast('NERO Home stays outside the proxy.');
+  return;
+}
+let t=cT();if(t.v!=='home'&&t.v!=='site'){newTab();t=cT()}
 let h=v;try{h=new URL(v).hostname.replace(/^www\./,'')}catch(e){}
 t.v='site';t.src=v;t.u=v;t.title=h;let f=$('#f'+t.id),frame=proxyFrames.get(t.id);
 if(!f){f=document.createElement('iframe');f.id='f'+t.id;f.className='sf';f.allow='fullscreen; autoplay; picture-in-picture; encrypted-media; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';f.allowFullscreen=true;$('#sites').appendChild(f)}else{f.allow='fullscreen; autoplay; picture-in-picture; encrypted-media; clipboard-read; clipboard-write; gamepad; microphone; camera; web-share';f.allowFullscreen=true}
