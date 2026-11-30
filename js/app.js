@@ -255,14 +255,27 @@ function probeWisp(url,timeout=10000){
     try{ws=new WebSocket(url);ws.onopen=()=>finish(true);ws.onerror=()=>finish(false);ws.onclose=()=>finish(false)}catch(e){finish(false)}
   });
 }
+async function wakeRenderWisp(url){
+  let target;
+  try{target=new URL(url);if(target.protocol==='wss:')target.protocol='https:'}catch(e){return}
+  if(!/\\.onrender\\.com$/i.test(target.hostname))return;
+  // Render's free instances sleep when idle. A plain HTTPS request wakes the
+  // service before the WebSocket health check, which otherwise reports it offline.
+  const wakeController=new AbortController();
+  const wakeTimer=setTimeout(()=>wakeController.abort(),45000);
+  try{await fetch(target.href,{method:'GET',mode:'no-cors',cache:'no-store',signal:wakeController.signal})}
+  catch(e){}
+  finally{clearTimeout(wakeTimer)}
+}
 let wispFailoverBusy=false;
 async function chooseHealthyWisp(){
   const customMode=load(WISP_MODE_KEY)==='custom',custom=customWisp();
   if(customMode&&!custom)throw new Error('Enter a custom Wisp server URL beginning with wss://, or switch back to automatic.');
-  if(customMode){if(await probeWisp(custom))return custom;throw new Error('Custom Wisp server did not respond. Check the URL or switch back to automatic.')}
+  if(customMode){await wakeRenderWisp(custom);if(await probeWisp(custom))return custom;throw new Error('Custom Wisp server did not respond. Check the URL or switch back to automatic.')}
   const start=providerIndex();
   for(let offset=0;offset<WISP_PROVIDERS.length;offset++){
     const index=(start+offset)%WISP_PROVIDERS.length,provider=WISP_PROVIDERS[index];
+    await wakeRenderWisp(provider.url);
     if(await probeWisp(provider.url)){
       save(WISP_PROVIDER_KEY,String(index));wispShow();
       if(index!==start)toast('Switched to '+provider.name+' Wisp');
@@ -279,6 +292,7 @@ async function monitorWispProviders(){
     if(current&&await probeWisp(current.url,7000))return;
     for(let offset=1;offset<WISP_PROVIDERS.length;offset++){
       const index=(active+offset)%WISP_PROVIDERS.length,provider=WISP_PROVIDERS[index];
+      await wakeRenderWisp(provider.url);
       if(await probeWisp(provider.url,7000)){
         controller.setTransport(new EpoxyClientClass({wisp:provider.url}));
         save(WISP_PROVIDER_KEY,String(index));wispShow();
