@@ -11014,7 +11014,7 @@ body.global-chat-resizing{cursor:col-resize!important;user-select:none!important
   background:linear-gradient(135deg,rgba(108,164,211,.2),transparent 42%),linear-gradient(315deg,rgba(16,39,68,.62),transparent 55%),#17283d;
 }
 :root[data-nero-theme="aero-glass"] body::before{
-  opacity:.38;filter:blur(34px);
+  opacity:.46;filter:blur(34px);
   background:radial-gradient(ellipse at 14% 8%,rgba(214,238,255,.24),transparent 35%),radial-gradient(ellipse at 88% 82%,rgba(92,157,211,.2),transparent 42%);
 }
 :root[data-nero-theme="aero-glass"] .top,
@@ -11501,15 +11501,15 @@ main>#chat-view.view.on{
 
 /* Seasonal Christmas theme. */
 :root[data-nero-palette="christmas"]{
-  --bg:#101b16;--panel:#182820;--line:#365343;
-  --text:#f5f3e9;--mute:#b3c5b8;--acc:#d9b86c;color-scheme:dark;
+  --bg:#17251d;--panel:#20372a;--line:#4b6e55;
+  --text:#fff9e9;--mute:#c6d8c9;--acc:#edcb78;color-scheme:dark;
 }
 :root[data-nero-palette="christmas"] body::before{
   opacity:.55;
   background:
-    radial-gradient(circle at 14% 18%,#b52d4655 0 85px,transparent 210px),
-    radial-gradient(circle at 86% 24%,#d9b86c44 0 90px,transparent 220px),
-    radial-gradient(circle at 48% 88%,#246b4b55 0 150px,transparent 290px);
+    radial-gradient(circle at 14% 18%,#c7475b66 0 85px,transparent 210px),
+    radial-gradient(circle at 86% 24%,#edcb7860 0 90px,transparent 220px),
+    radial-gradient(circle at 48% 88%,#36845b66 0 150px,transparent 290px);
 }
 :root[data-nero-palette="christmas"] body::after{
   content:"";position:fixed;inset:-180px 0 0;z-index:0;pointer-events:none;
@@ -11520,7 +11520,7 @@ main>#chat-view.view.on{
     radial-gradient(2px 2px at 158px 72px,#fff 98%,transparent),
     radial-gradient(1px 1px at 64px 164px,#fff 98%,transparent);
   background-size:190px 190px;
-  animation:nero-christmas-snow 18s linear infinite;
+  animation:nero-christmas-snow 9s linear infinite;
 }
 @keyframes nero-christmas-snow{to{background-position:0 190px}}
 :root[data-nero-palette="christmas"] .grp,
@@ -11532,14 +11532,14 @@ main>#chat-view.view.on{
 }
 :root[data-nero-palette="christmas"] .card:hover,
 :root[data-nero-palette="christmas"] .shortcut:hover{
-  border-color:#d9b86c;
-  box-shadow:0 0 0 1px #d9b86c22,0 8px 24px #0003;
+  border-color:#edcb78;
+  box-shadow:0 0 0 1px #edcb7830,0 8px 24px #0003;
 }
 :root[data-nero-palette="christmas"] #home .hero h1{
   text-shadow:0 0 28px #d9b86c25;
 }
 :root[data-nero-palette="christmas"] button.btn{
-  background:#a52d42;color:#fff;border:1px solid #c65a67;
+  background:#b83a50;color:#fff;border:1px solid #dc7180;
 }
 :root[data-nero-palette="christmas"] button.ghost{
   border-color:#496b56;
@@ -11549,8 +11549,8 @@ main>#chat-view.view.on{
 }
 @media(prefers-color-scheme:light){
   :root[data-scheme="system"][data-nero-palette="christmas"]{
-    --bg:#f0f6f0;--panel:#fff;--line:#cbdccf;
-    --text:#1b3426;--mute:#5b7663;--acc:#a52d42;color-scheme:light;
+    --bg:#f3faf3;--panel:#fff;--line:#c5ddca;
+    --text:#183b27;--mute:#52745c;--acc:#b83a50;color-scheme:light;
   }
   :root[data-scheme="system"][data-nero-palette="christmas"] body::after{opacity:.2}
   :root[data-scheme="system"][data-nero-palette="christmas"] body::before{opacity:.2}
