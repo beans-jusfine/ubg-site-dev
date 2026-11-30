@@ -11555,3 +11555,114 @@ main>#chat-view.view.on{
   :root[data-scheme="system"][data-nero-palette="christmas"] body::after{opacity:.2}
   :root[data-scheme="system"][data-nero-palette="christmas"] body::before{opacity:.2}
 }
+
+
+/* Brighter, higher-contrast Christmas palette. */
+:root[data-nero-palette="christmas"]{
+  --bg:#1b3024;
+  --panel:#294a35;
+  --line:#719a70;
+  --text:#fffdf2;
+  --mute:#e0efdf;
+  --acc:#ffd76a;
+}
+:root[data-nero-palette="christmas"] body::before{
+  opacity:.82;
+  background:
+    radial-gradient(circle at 14% 18%,#f04b6688 0 100px,transparent 230px),
+    radial-gradient(circle at 86% 24%,#ffdf7790 0 110px,transparent 240px),
+    radial-gradient(circle at 48% 88%,#43a96f88 0 170px,transparent 310px);
+}
+:root[data-nero-palette="christmas"] body::after{opacity:.62}
+:root[data-nero-palette="christmas"] .top,
+:root[data-nero-palette="christmas"] nav,
+:root[data-nero-palette="christmas"] #vtabs{
+  background:color-mix(in srgb,var(--panel) 82%,#102719);
+  border-color:#719a70;
+}
+:root[data-nero-palette="christmas"] .grp,
+:root[data-nero-palette="christmas"] .shortcut,
+:root[data-nero-palette="christmas"] #player .box,
+:root[data-nero-palette="christmas"] .memory-panel,
+:root[data-nero-palette="christmas"] .card{
+  background:#294a35;
+  border-color:#719a70;
+}
+:root[data-nero-palette="christmas"] .card:hover,
+:root[data-nero-palette="christmas"] .shortcut:hover{
+  border-color:#ffe28a;
+  box-shadow:0 0 0 2px #ffe28a55,0 12px 30px #0005;
+}
+:root[data-nero-palette="christmas"] button.btn{
+  background:#e34b60;
+  border-color:#ff9aa5;
+  color:#fff;
+  box-shadow:0 3px 14px #e34b6040;
+}
+:root[data-nero-palette="christmas"] button.btn:hover{
+  background:#f05b70;
+}
+:root[data-nero-palette="christmas"] button.ghost{
+  border-color:#83ad83;
+  background:#31583f;
+}
+:root[data-nero-palette="christmas"] button.ghost:hover{
+  background:#3c694b;
+  border-color:#b6d6a8;
+}
+:root[data-nero-palette="christmas"] .tab.on,
+:root[data-nero-palette="christmas"] nav button.on{
+  background:#365f43;
+  border-color:#ffd76a;
+  color:#fff2b8;
+}
+:root[data-nero-palette="christmas"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+:root[data-nero-palette="christmas"] textarea,
+:root[data-nero-palette="christmas"] select{
+  background:#203b2b;
+  color:#fffdf2;
+  border-color:#719a70;
+}
+:root[data-nero-palette="christmas"] input::placeholder,
+:root[data-nero-palette="christmas"] textarea::placeholder{
+  color:#c6ddc9;
+}
+:root[data-nero-palette="christmas"] h2,
+:root[data-nero-palette="christmas"] .sub,
+:root[data-nero-palette="christmas"] .row small{
+  color:#d5e8d5;
+}
+:root[data-scheme="light"][data-nero-palette="christmas"]{
+  --bg:#f1fff3;--panel:#ffffff;--line:#8ab995;
+  --text:#153c25;--mute:#416d4c;--acc:#c82f4b;color-scheme:light;
+}
+:root[data-scheme="light"][data-nero-palette="christmas"] body::before{opacity:.48}
+:root[data-scheme="light"][data-nero-palette="christmas"] body::after{opacity:.38}
+:root[data-scheme="light"][data-nero-palette="christmas"] .grp,
+:root[data-scheme="light"][data-nero-palette="christmas"] .shortcut,
+:root[data-scheme="light"][data-nero-palette="christmas"] #player .box,
+:root[data-scheme="light"][data-nero-palette="christmas"] .memory-panel,
+:root[data-scheme="light"][data-nero-palette="christmas"] .card{
+  background:#fff;border-color:#8ab995;
+}
+:root[data-scheme="light"][data-nero-palette="christmas"] button.btn{
+  background:#c82f4b;border-color:#ef8292;color:#fff;
+}
+@media(prefers-color-scheme:light){
+  :root[data-scheme="system"][data-nero-palette="christmas"]{
+    --bg:#f1fff3;--panel:#fff;--line:#8ab995;
+    --text:#153c25;--mute:#416d4c;--acc:#c82f4b;color-scheme:light;
+  }
+  :root[data-scheme="system"][data-nero-palette="christmas"] body::before{opacity:.48}
+  :root[data-scheme="system"][data-nero-palette="christmas"] body::after{opacity:.38}
+  :root[data-scheme="system"][data-nero-palette="christmas"] .grp,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .shortcut,
+  :root[data-scheme="system"][data-nero-palette="christmas"] #player .box,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .memory-panel,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .card{
+    background:#fff;border-color:#8ab995;
+  }
+  :root[data-scheme="system"][data-nero-palette="christmas"] button.btn{
+    background:#c82f4b;border-color:#ef8292;color:#fff;
+  }
+}
