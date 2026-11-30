@@ -11666,3 +11666,25 @@ main>#chat-view.view.on{
     background:#c82f4b;border-color:#ef8292;color:#fff;
   }
 }
+
+/* Christmas palette: red and green only, slightly dimmer. */
+:root[data-nero-palette="christmas"]{--bg:#17271e;--panel:#20392b;--line:#496b52;--text:#e8f0e9;--mute:#a9c0ae;--acc:#bd394b}
+:root[data-nero-palette="christmas"] body::before{opacity:.42;background:radial-gradient(circle at 14% 18%,#b9364d66 0 90px,transparent 220px),radial-gradient(circle at 86% 24%,#287a4d66 0 100px,transparent 230px),radial-gradient(circle at 48% 88%,#245c3c66 0 160px,transparent 300px)}
+:root[data-nero-palette="christmas"] body::after{opacity:.48}
+:root[data-nero-palette="christmas"] .top,:root[data-nero-palette="christmas"] nav,:root[data-nero-palette="christmas"] #vtabs{background:#1b3024;border-color:#496b52}
+:root[data-nero-palette="christmas"] .grp,:root[data-nero-palette="christmas"] .shortcut,:root[data-nero-palette="christmas"] #player .box,:root[data-nero-palette="christmas"] .memory-panel,:root[data-nero-palette="christmas"] .card{background:#20392b;border-color:#496b52}
+:root[data-nero-palette="christmas"] .card:hover,:root[data-nero-palette="christmas"] .shortcut:hover{border-color:#a9c7ae;box-shadow:0 0 0 1px #4a875e55,0 10px 26px #0005}
+:root[data-nero-palette="christmas"] button.btn{background:#a92f43;border-color:#c65a68;color:#fff;box-shadow:0 3px 12px #a92f4330}
+:root[data-nero-palette="christmas"] button.btn:hover{background:#bd394b}
+:root[data-nero-palette="christmas"] button.ghost{border-color:#496b52;background:#294633;color:#e8f0e9}
+:root[data-nero-palette="christmas"] button.ghost:hover{background:#31543c;border-color:#668b6d}
+:root[data-nero-palette="christmas"] .tab.on,:root[data-nero-palette="christmas"] nav button.on{background:#294633;border-color:#a92f43;color:#f0e8e9}
+:root[data-nero-palette="christmas"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),:root[data-nero-palette="christmas"] textarea,:root[data-nero-palette="christmas"] select{background:#192e22;color:#e8f0e9;border-color:#496b52}
+:root[data-nero-palette="christmas"] input::placeholder,:root[data-nero-palette="christmas"] textarea::placeholder{color:#9eb5a3}
+:root[data-nero-palette="christmas"] h2,:root[data-nero-palette="christmas"] .sub,:root[data-nero-palette="christmas"] .row small{color:#b4c9b8}
+:root[data-scheme="light"][data-nero-palette="christmas"]{--bg:#eaf2eb;--panel:#f3f7f3;--line:#9bb4a0;--text:#203b2a;--mute:#587360;--acc:#ad3045;color-scheme:light}
+:root[data-scheme="light"][data-nero-palette="christmas"] body::before{opacity:.28}
+:root[data-scheme="light"][data-nero-palette="christmas"] body::after{opacity:.24}
+:root[data-scheme="light"][data-nero-palette="christmas"] .grp,:root[data-scheme="light"][data-nero-palette="christmas"] .shortcut,:root[data-scheme="light"][data-nero-palette="christmas"] #player .box,:root[data-scheme="light"][data-nero-palette="christmas"] .memory-panel,:root[data-scheme="light"][data-nero-palette="christmas"] .card{background:#f3f7f3;border-color:#9bb4a0}
+:root[data-scheme="light"][data-nero-palette="christmas"] button.btn{background:#ad3045;border-color:#c65a68;color:#fff}
+@media(prefers-color-scheme:light){:root[data-scheme="system"][data-nero-palette="christmas"]{--bg:#eaf2eb;--panel:#f3f7f3;--line:#9bb4a0;--text:#203b2a;--mute:#587360;--acc:#ad3045;color-scheme:light}:root[data-scheme="system"][data-nero-palette="christmas"] body::before{opacity:.28}:root[data-scheme="system"][data-nero-palette="christmas"] body::after{opacity:.24}:root[data-scheme="system"][data-nero-palette="christmas"] .grp,:root[data-scheme="system"][data-nero-palette="christmas"] .shortcut,:root[data-scheme="system"][data-nero-palette="christmas"] #player .box,:root[data-scheme="system"][data-nero-palette="christmas"] .memory-panel,:root[data-scheme="system"][data-nero-palette="christmas"] .card{background:#f3f7f3;border-color:#9bb4a0}:root[data-scheme="system"][data-nero-palette="christmas"] button.btn{background:#ad3045;border-color:#c65a68;color:#fff}}
