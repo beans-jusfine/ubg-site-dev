@@ -66,7 +66,7 @@ document.body.innerHTML = `<div id=\"wp\"></div>\n<div class=\"top\"><span class
  #vm .vm-controls select{min-width:160px;max-width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
  #vm .vm-note{font-size:12px;color:var(--mute);margin:10px 2px 13px}
  #vm .vm-frame-wrap{position:relative;min-height:520px;height:calc(100dvh - 270px);max-height:1000px;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:#080808}
- #vm-frame{display:block;width:100%;height:100%;min-height:520px;border:0;background:#080808}
+ #vm-frame[hidden]{display:none}#vm-frame{display:block;width:100%;height:100%;min-height:520px;border:0;background:#080808}
  #vm .vm-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:24px;text-align:center;color:#aaa}
  #vm .vm-placeholder[hidden]{display:none}
  #vm .vm-placeholder strong{font-size:16px;color:#f2f2f2}
