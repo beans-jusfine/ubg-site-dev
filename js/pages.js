@@ -7,7 +7,6 @@ document.body.innerHTML = `<div id=\"wp\"></div>\n<div class=\"top\"><span class
 <option value=\"arch\">Arch Linux</option><option value=\"debian\">Debian</option><option value=\"alpine\">Alpine Linux</option><option value=\"fedora\" disabled>Fedora · coming soon</option>
 </select>
 <button class=\"btn\" id=\"nero-vm-launch\" type=\"button\">Launch VM</button>
-<button class=\"ghost\" id=\"nero-vm-open\" type=\"button\">Open in new tab</button>
 </div>
 <p class=\"vm-note\" id=\"nero-vm-note\">Choose a distribution and launch it. Fedora will appear once its image is ready.</p>
 <div class=\"vm-frame-wrap\" id=\"nero-vm-frame-wrap\">
@@ -44,12 +43,11 @@ document.body.innerHTML = `<div id=\"wp\"></div>\n<div class=\"top\"><span class
  const base='https://unkernel-arch.cc.cd/';
  const select=document.getElementById('nero-vm-distro'),frame=document.getElementById('nero-vm-frame');
  const placeholder=document.getElementById('nero-vm-placeholder'),note=document.getElementById('nero-vm-note');
- const launch=document.getElementById('nero-vm-launch'),open=document.getElementById('nero-vm-open');
- if(!select||!frame||!launch||!open)return;
+ const launch=document.getElementById('nero-vm-launch');
+ if(!select||!frame||!launch)return;
  const target=()=>base+'?distro='+encodeURIComponent(select.value);
- const start=()=>{const url=target();placeholder.hidden=true;frame.hidden=false;if(frame.src!==url)frame.src=url;note.textContent='Starting '+select.options[select.selectedIndex].text+'… If the embedded desktop does not appear, open the VM in a new tab.'};
+ const start=()=>{const url=target();placeholder.hidden=true;frame.hidden=false;if(frame.src!==url)frame.src=url;note.textContent='Starting '+select.options[select.selectedIndex].text+'… '};
  launch.addEventListener('click',start);
- open.addEventListener('click',()=>window.open(target(),'_blank','noopener,noreferrer'));
  frame.addEventListener('load',()=>{if(!frame.hidden)note.textContent='VM page loaded. The Linux system may take a moment to boot.'});
  select.addEventListener('change',()=>{note.textContent='Selected '+select.options[select.selectedIndex].text+'. Launch the VM to boot this distribution.'});
 })();
