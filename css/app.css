@@ -11520,20 +11520,10 @@ main>#chat-view.view.on{
   position:relative;z-index:2;display:inline-block;overflow:visible;
   isolation:isolate;line-height:1;vertical-align:baseline;
 }
-#home .nero-santa-hat{
+#home .nero-santa-hat-img{
   position:absolute;display:block;z-index:20;
-  left:-.10em;top:-.50em;width:.98em;height:.66em;
-  background:#c8323e;border-radius:92% 18% 0 0;
-  transform:rotate(-27deg);transform-origin:bottom left;
-  box-shadow:inset 0 -2px 0 #a51f2c;
-}
-#home .nero-santa-hat::before{
-  content:"";position:absolute;left:-.055em;bottom:-.055em;width:1.04em;height:.15em;
-  border-radius:99px;background:#fff;box-shadow:0 1px 2px #0005;
-}
-#home .nero-santa-hat::after{
-  content:"";position:absolute;left:-.17em;bottom:-.13em;width:.20em;height:.20em;
-  border-radius:50%;background:#fff;box-shadow:0 1px 2px #0005;
+  left:-.07em;top:-.30em;width:1.08em;height:auto;
+  max-width:none;pointer-events:none;
 }
 @media(prefers-reduced-motion:reduce){
   #nero-snowfall .nero-snowflake{animation:none;opacity:.65}
