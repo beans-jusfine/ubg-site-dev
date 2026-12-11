@@ -3,18 +3,42 @@
      xmlns:xhtml="http://www.w3.org/1999/xhtml"
      width="100%" height="100%" version="1.1">
   <title>NERO</title>
-  <desc>Full-screen NERO application hosted inside an SVG document.</desc>
-  <rect x="0" y="0" width="100%" height="100%" fill="#050505"/>
+  <desc>NERO launcher with an animated loading screen before the application appears.</desc>
+  <rect width="100%" height="100%" fill="#050505"/>
   <foreignObject x="0" y="0" width="100%" height="100%">
-    <xhtml:div style="display:block;width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#050505">
+    <xhtml:div style="position:relative;width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#050505;color:#f4f7f5;font-family:Arial,Helvetica,sans-serif">
       <xhtml:iframe
         title="NERO"
         src="https://ubg-site.pages.dev/app.html"
-        style="display:block;width:100%;height:100%;border:0;background:#050505"
+        style="position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#050505"
         allow="autoplay; fullscreen; picture-in-picture; clipboard-read; clipboard-write"
         allowfullscreen="allowfullscreen"
-        referrerpolicy="strict-origin-when-cross-origin">
+        referrerpolicy="strict-origin-when-cross-origin"
+        onload="document.getElementById('nero-loading').classList.add('loaded')">
       </xhtml:iframe>
+      <xhtml:style>
+        #nero-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#14251f 0%,#090e0c 42%,#050505 78%);transition:opacity .65s ease,visibility .65s ease}
+        #nero-loading:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(255,255,255,.018) 4px);opacity:.5}
+        #nero-loading:after{content:"";position:absolute;width:min(70vw,620px);height:min(70vw,620px);border:1px solid rgba(83,255,177,.09);border-radius:50%;box-shadow:0 0 90px rgba(47,255,160,.07),inset 0 0 90px rgba(47,255,160,.035);pointer-events:none}
+        #nero-loading.loaded{opacity:0;visibility:hidden;pointer-events:none}
+        .nero-mark{position:relative;z-index:1;font-size:clamp(48px,10vw,88px);font-weight:900;letter-spacing:.19em;padding-left:.19em;line-height:1;color:#f4fff9;text-shadow:0 0 24px rgba(75,255,170,.24)}
+        .nero-mark span{color:#55f5a7}
+        .nero-tag{position:relative;z-index:1;margin-top:17px;font-size:10px;letter-spacing:.42em;padding-left:.42em;color:#91a69b;text-transform:uppercase}
+        .nero-loader{position:relative;z-index:1;width:min(220px,54vw);height:2px;margin-top:42px;background:rgba(255,255,255,.12);overflow:hidden}
+        .nero-loader span{display:block;width:38%;height:100%;background:#55f5a7;box-shadow:0 0 12px #55f5a7;animation:nero-sweep 1.25s ease-in-out infinite}
+        .nero-status{position:relative;z-index:1;margin-top:15px;color:#82958b;font-size:9px;letter-spacing:.24em;text-transform:uppercase;animation:nero-pulse 1.4s ease-in-out infinite}
+        .nero-footer{position:absolute;z-index:1;bottom:25px;color:#52645a;font-size:8px;letter-spacing:.22em;text-transform:uppercase}
+        @keyframes nero-sweep{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+        @keyframes nero-pulse{0%,100%{opacity:.48}50%{opacity:1}}
+        @media(prefers-reduced-motion:reduce){.nero-loader span,.nero-status{animation:none}}
+      </xhtml:style>
+      <xhtml:div id="nero-loading">
+        <xhtml:div class="nero-mark">NE<span>R</span>O</xhtml:div>
+        <xhtml:div class="nero-tag">Your world. Unblocked.</xhtml:div>
+        <xhtml:div class="nero-loader"><xhtml:span></xhtml:span></xhtml:div>
+        <xhtml:div class="nero-status">Loading experience</xhtml:div>
+        <xhtml:div class="nero-footer">NERO • PLAY WITHOUT LIMITS</xhtml:div>
+      </xhtml:div>
     </xhtml:div>
   </foreignObject>
 </svg>
