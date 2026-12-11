@@ -11516,16 +11516,7 @@ main>#chat-view.view.on{
   to{transform:translate3d(var(--drift),112vh,0)}
 }
 #home .nero-home-logo{position:relative;display:inline-block;overflow:visible}
-#home .nero-holiday-o{
-  position:relative;z-index:2;display:inline-block;overflow:visible;
-  isolation:isolate;line-height:1;vertical-align:baseline;
-}
-#home .nero-santa-hat-img{
-  position:absolute;display:block;z-index:20;
-  left:-.18em;top:-.48em;width:1.28em;height:auto;
-  max-width:none;pointer-events:none;
-  transform:rotate(-13deg);transform-origin:72% 82%;
-}
+
 @media(prefers-reduced-motion:reduce){
   #nero-snowfall .nero-snowflake{animation:none;opacity:.65}
 }
