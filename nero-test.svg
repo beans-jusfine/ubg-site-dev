@@ -1,44 +1,177 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg"
-     xmlns:xhtml="http://www.w3.org/1999/xhtml"
-     width="100%" height="100%" version="1.1">
-  <title>NERO</title>
-  <desc>NERO launcher with an animated loading screen before the application appears.</desc>
-  <rect width="100%" height="100%" fill="#050505"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <title>Nero</title>
+  <desc>Single-file Nero launcher that fetches the DEV app, caches its HTML, and loads it into an embedded document.</desc>
   <foreignObject x="0" y="0" width="100%" height="100%">
-    <xhtml:div style="position:relative;width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#050505;color:#f4f7f5;font-family:Arial,Helvetica,sans-serif">
-      <xhtml:iframe
-        title="NERO"
-        src="https://ubg-site.pages.dev/app.html"
-        style="position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#050505"
-        allow="autoplay; fullscreen; picture-in-picture; clipboard-read; clipboard-write"
-        allowfullscreen="allowfullscreen"
-        referrerpolicy="strict-origin-when-cross-origin"
-        onload="document.getElementById('nero-loading').classList.add('loaded')">
-      </xhtml:iframe>
-      <xhtml:style>
-        #nero-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#14251f 0%,#090e0c 42%,#050505 78%);transition:opacity .65s ease,visibility .65s ease}
-        #nero-loading:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(255,255,255,.018) 4px);opacity:.5}
-        #nero-loading:after{content:"";position:absolute;width:min(70vw,620px);height:min(70vw,620px);border:1px solid rgba(83,255,177,.09);border-radius:50%;box-shadow:0 0 90px rgba(47,255,160,.07),inset 0 0 90px rgba(47,255,160,.035);pointer-events:none}
-        #nero-loading.loaded{opacity:0;visibility:hidden;pointer-events:none}
-        .nero-mark{position:relative;z-index:1;font-size:clamp(48px,10vw,88px);font-weight:900;letter-spacing:.19em;padding-left:.19em;line-height:1;color:#f4fff9;text-shadow:0 0 24px rgba(75,255,170,.24)}
-        .nero-mark span{color:#55f5a7}
-        .nero-tag{position:relative;z-index:1;margin-top:17px;font-size:10px;letter-spacing:.42em;padding-left:.42em;color:#91a69b;text-transform:uppercase}
-        .nero-loader{position:relative;z-index:1;width:min(220px,54vw);height:2px;margin-top:42px;background:rgba(255,255,255,.12);overflow:hidden}
-        .nero-loader span{display:block;width:38%;height:100%;background:#55f5a7;box-shadow:0 0 12px #55f5a7;animation:nero-sweep 1.25s ease-in-out infinite}
-        .nero-status{position:relative;z-index:1;margin-top:15px;color:#82958b;font-size:9px;letter-spacing:.24em;text-transform:uppercase;animation:nero-pulse 1.4s ease-in-out infinite}
-        .nero-footer{position:absolute;z-index:1;bottom:25px;color:#52645a;font-size:8px;letter-spacing:.22em;text-transform:uppercase}
-        @keyframes nero-sweep{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
-        @keyframes nero-pulse{0%,100%{opacity:.48}50%{opacity:1}}
-        @media(prefers-reduced-motion:reduce){.nero-loader span,.nero-status{animation:none}}
-      </xhtml:style>
-      <xhtml:div id="nero-loading">
-        <xhtml:div class="nero-mark">NE<span>R</span>O</xhtml:div>
-        <xhtml:div class="nero-tag">Your world. Unblocked.</xhtml:div>
-        <xhtml:div class="nero-loader"><xhtml:span></xhtml:span></xhtml:div>
-        <xhtml:div class="nero-status">Loading experience</xhtml:div>
-        <xhtml:div class="nero-footer">NERO • PLAY WITHOUT LIMITS</xhtml:div>
-      </xhtml:div>
-    </xhtml:div>
+    <html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+      <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="theme-color" content="#070b09"/>
+        <title>Nero</title>
+        <style>
+          *{box-sizing:border-box}
+          html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b09;color:#f1f8f4;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+          #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#050505}
+          #app.ready{display:block}
+          #boot{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#14251d 0%,#090e0c 44%,#050706 82%)}
+          #boot:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(255,255,255,.018) 4px)}
+          #boot.gone{display:none}
+          .mark{position:relative;font-size:clamp(42px,9vw,76px);font-weight:900;letter-spacing:.19em;padding-left:.19em;line-height:1;text-shadow:0 0 26px rgba(85,245,167,.2)}
+          .mark span{color:#55f5a7}
+          .tag{position:relative;margin-top:-4px;color:#91a69b;font-size:10px;letter-spacing:.38em;text-transform:uppercase}
+          .spinner{position:relative;width:42px;height:42px;margin-top:18px;border:3px solid rgba(255,255,255,.13);border-top-color:#55f5a7;border-radius:50%;animation:spin .85s linear infinite;box-shadow:0 0 18px rgba(85,245,167,.1)}
+          @keyframes spin{to{transform:rotate(360deg)}}
+          .msg{position:relative;color:#9aa99f;font-size:12px;letter-spacing:.12em}
+          .err{position:relative;color:#ffb6b6;font-size:13px;max-width:520px;line-height:1.55}
+          .retry{position:relative;margin-top:5px;padding:10px 18px;border-radius:10px;border:1px solid rgba(85,245,167,.28);background:rgba(85,245,167,.07);color:#eef8f2;font:inherit;font-size:13px;cursor:pointer}
+          .retry:hover{background:rgba(85,245,167,.13)}
+          .footer{position:absolute;bottom:24px;color:#52645a;font-size:8px;letter-spacing:.22em;text-transform:uppercase}
+          @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+        </style>
+      </head>
+      <body>
+        <div id="boot">
+          <div class="mark">NE<span>R</span>O</div>
+          <div class="tag">Your world. Unblocked.</div>
+          <div class="spinner"></div>
+          <div class="msg" id="bootMsg">Connecting to Nero DEV…</div>
+          <div class="footer">NERO • PLAY WITHOUT LIMITS</div>
+        </div>
+        <iframe id="app" title="Nero" allow="autoplay; fullscreen; picture-in-picture; clipboard-read; clipboard-write; gamepad; pointer-lock" allowfullscreen="allowfullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-orientation-lock allow-modals allow-downloads"></iframe>
+        <script><![CDATA[
+        (()=>{
+          'use strict';
+          const ENDPOINTS=['https://ubg-site-dev.pages.dev/app.html'];
+          const CACHE_KEY='nero_test_app_html_cache_v2';
+          const boot=document.getElementById('boot');
+          const app=document.getElementById('app');
+
+          function setMessage(message){
+            const node=document.getElementById('bootMsg');
+            if(node)node.textContent=message;
+          }
+          function showError(reason){
+            boot.classList.remove('gone');
+            app.classList.remove('ready');
+            boot.replaceChildren();
+            const error=document.createElement('div');
+            error.className='err';
+            error.textContent='Could not load Nero. '+reason;
+            const retry=document.createElement('button');
+            retry.className='retry';
+            retry.type='button';
+            retry.textContent='Try again';
+            retry.addEventListener('click',load);
+            boot.append(error,retry);
+          }
+          function getCache(){
+            try{
+              const value=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+              return value&&typeof value.html==='string'&&value.html.length>50&&typeof value.url==='string'?value:null;
+            }catch{return null}
+          }
+          function setCache(value){
+            try{localStorage.setItem(CACHE_KEY,JSON.stringify(value))}catch{}
+          }
+          async function fetchEndpoint(url){
+            const controller=new AbortController();
+            const timeout=setTimeout(()=>controller.abort(),10000);
+            try{
+              const response=await fetch(url,{cache:'no-store',credentials:'same-origin',signal:controller.signal});
+              if(!response.ok)throw new Error('HTTP '+response.status);
+              const html=await response.text();
+              if(!html||html.length<50)throw new Error('The server returned an empty page');
+              return html;
+            }finally{clearTimeout(timeout)}
+          }
+          function inject(html,url){
+            const base=new URL('/',url).href.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+            if(!/<base\b/i.test(html)){
+              if(/<head([^>]*)>/i.test(html)){
+                html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">');
+              }else{
+                html='<!doctype html><html><head><base href="'+base+'"></head><body>'+html+'</body></html>';
+              }
+            }
+            app.onload=()=>{
+              app.classList.add('ready');
+              boot.classList.add('gone');
+            };
+            app.removeAttribute('src');
+            app.srcdoc=html;
+          }
+          function directFallback(startIndex){
+            const urls=ENDPOINTS.slice(startIndex).concat(ENDPOINTS.slice(0,startIndex));
+            let index=0,finished=false,timer=null;
+            function next(){
+              if(index>=urls.length){
+                clearTimeout(timer);
+                showError('The HTML fetch and direct connection both failed. Check the DEV site and try again.');
+                return;
+              }
+              finished=false;
+              app.classList.remove('ready');
+              app.removeAttribute('srcdoc');
+              app.onload=()=>{
+                if(finished)return;
+                finished=true;
+                clearTimeout(timer);
+                app.classList.add('ready');
+                boot.classList.add('gone');
+              };
+              app.onerror=()=>{
+                if(finished)return;
+                finished=true;
+                clearTimeout(timer);
+                next();
+              };
+              app.src=urls[index++];
+              timer=setTimeout(()=>{
+                if(finished)return;
+                finished=true;
+                next();
+              },12000);
+            }
+            next();
+          }
+          async function refreshCache(startIndex){
+            for(let i=startIndex;i<ENDPOINTS.length;i++){
+              try{
+                const html=await fetchEndpoint(ENDPOINTS[i]);
+                setCache({url:ENDPOINTS[i],html,updatedAt:Date.now()});
+                return;
+              }catch{}
+            }
+          }
+          async function load(){
+            boot.classList.remove('gone');
+            boot.innerHTML='<div class="mark">NE<span>R</span>O</div><div class="tag">Your world. Unblocked.</div><div class="spinner"></div><div class="msg" id="bootMsg">Connecting to Nero DEV…</div><div class="footer">NERO • PLAY WITHOUT LIMITS</div>';
+            const cached=getCache();
+            if(cached){
+              setMessage('Opening cached Nero experience…');
+              inject(cached.html,cached.url);
+              refreshCache(0);
+              return;
+            }
+            for(let i=0;i<ENDPOINTS.length;i++){
+              setMessage(i?'Trying alternate Nero endpoint…':'Connecting to Nero DEV…');
+              try{
+                const html=await fetchEndpoint(ENDPOINTS[i]);
+                setCache({url:ENDPOINTS[i],html,updatedAt:Date.now()});
+                inject(html,ENDPOINTS[i]);
+                refreshCache((i+1)%ENDPOINTS.length);
+                return;
+              }catch{
+                setMessage('Could not fetch the app. Trying direct connection…');
+              }
+            }
+            directFallback(0);
+          }
+          load();
+        })();
+        ]]></script>
+      </body>
+    </html>
   </foreignObject>
 </svg>
