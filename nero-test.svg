@@ -86,20 +86,12 @@
             }finally{clearTimeout(timeout)}
           }
           function inject(html,url){
-            const base=new URL('/',url).href.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-            if(!/<base\b/i.test(html)){
-              if(/<head([^>]*)>/i.test(html)){
-                html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">');
-              }else{
-                html='<!doctype html><html><head><base href="'+base+'"></head><body>'+html+'</body></html>';
-              }
-            }
             app.onload=()=>{
               app.classList.add('ready');
               boot.classList.add('gone');
             };
-            app.removeAttribute('src');
-            app.srcdoc=html;
+            app.removeAttribute('srcdoc');
+            app.src=url;
           }
           function directFallback(startIndex){
             const urls=ENDPOINTS.slice(startIndex).concat(ENDPOINTS.slice(0,startIndex));
