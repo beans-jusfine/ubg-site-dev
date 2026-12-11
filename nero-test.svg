@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <title>Nero</title>
   <desc>Single-file Nero launcher that fetches the DEV app, caches its HTML, and loads it into an embedded document.</desc>
   <foreignObject x="0" y="0" width="100%" height="100%">
