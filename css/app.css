@@ -11520,3 +11520,67 @@ main>#chat-view.view.on{
 @media(prefers-reduced-motion:reduce){
   #nero-snowfall .nero-snowflake{animation:none;opacity:.65}
 }
+
+
+/* NERO Christmas theme — evergreen surfaces, cranberry actions, and warm gold accents. */
+:root[data-nero-palette="christmas"]{
+  --bg:#101b16;--panel:#182820;--line:#365343;
+  --text:#f5f3e9;--mute:#b3c5b8;--acc:#d9b86c;color-scheme:dark;
+}
+:root[data-nero-palette="christmas"] body::before{
+  opacity:.55;
+  background:
+    radial-gradient(circle at 14% 18%,#b52d4655 0 85px,transparent 210px),
+    radial-gradient(circle at 86% 24%,#d9b86c44 0 90px,transparent 220px),
+    radial-gradient(circle at 48% 88%,#246b4b55 0 150px,transparent 290px);
+}
+:root[data-nero-palette="christmas"] .top,
+:root[data-nero-palette="christmas"] nav,
+:root[data-nero-palette="christmas"] #vtabs{background:#14231b;border-color:#365343}
+:root[data-nero-palette="christmas"] .grp,
+:root[data-nero-palette="christmas"] .shortcut,
+:root[data-nero-palette="christmas"] #player .box,
+:root[data-nero-palette="christmas"] .memory-panel,
+:root[data-nero-palette="christmas"] .card{background:#182820;border-color:#365343}
+:root[data-nero-palette="christmas"] .card:hover,
+:root[data-nero-palette="christmas"] .shortcut:hover{
+  border-color:#d9b86c;box-shadow:0 0 0 1px #d9b86c22,0 8px 24px #0003;
+}
+:root[data-nero-palette="christmas"] #home .hero h1{text-shadow:0 0 28px #d9b86c25}
+:root[data-nero-palette="christmas"] button.btn{background:#a52d42;color:#fff;border:1px solid #c65a67}
+:root[data-nero-palette="christmas"] button.ghost{border-color:#496b56}
+:root[data-nero-palette="christmas"] .tab.on,
+:root[data-nero-palette="christmas"] nav button.on{background:#244b35;border-color:#d9b86c;color:#fff2c8}
+:root[data-nero-palette="christmas"] input:not([type="checkbox"]):not([type="color"]):not([type="file"]),
+:root[data-nero-palette="christmas"] textarea,
+:root[data-nero-palette="christmas"] select{background:#14231b;color:#f5f3e9;border-color:#365343}
+:root[data-scheme="light"][data-nero-palette="christmas"]{
+  --bg:#f0f6f0;--panel:#fff;--line:#cbdccf;
+  --text:#1b3426;--mute:#5b7663;--acc:#a52d42;color-scheme:light;
+}
+:root[data-scheme="light"][data-nero-palette="christmas"] .top,
+:root[data-scheme="light"][data-nero-palette="christmas"] nav,
+:root[data-scheme="light"][data-nero-palette="christmas"] #vtabs{background:#e6f0e7;border-color:#cbdccf}
+:root[data-scheme="light"][data-nero-palette="christmas"] .grp,
+:root[data-scheme="light"][data-nero-palette="christmas"] .shortcut,
+:root[data-scheme="light"][data-nero-palette="christmas"] #player .box,
+:root[data-scheme="light"][data-nero-palette="christmas"] .memory-panel,
+:root[data-scheme="light"][data-nero-palette="christmas"] .card{background:#fff;border-color:#cbdccf}
+:root[data-scheme="light"][data-nero-palette="christmas"] button.btn{background:#a52d42;border-color:#c65a67;color:#fff}
+:root[data-scheme="light"][data-nero-palette="christmas"] body::before{opacity:.22}
+@media(prefers-color-scheme:light){
+  :root[data-scheme="system"][data-nero-palette="christmas"]{
+    --bg:#f0f6f0;--panel:#fff;--line:#cbdccf;
+    --text:#1b3426;--mute:#5b7663;--acc:#a52d42;color-scheme:light;
+  }
+  :root[data-scheme="system"][data-nero-palette="christmas"] body::before{opacity:.22}
+  :root[data-scheme="system"][data-nero-palette="christmas"] .top,
+  :root[data-scheme="system"][data-nero-palette="christmas"] nav,
+  :root[data-scheme="system"][data-nero-palette="christmas"] #vtabs{background:#e6f0e7;border-color:#cbdccf}
+  :root[data-scheme="system"][data-nero-palette="christmas"] .grp,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .shortcut,
+  :root[data-scheme="system"][data-nero-palette="christmas"] #player .box,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .memory-panel,
+  :root[data-scheme="system"][data-nero-palette="christmas"] .card{background:#fff;border-color:#cbdccf}
+  :root[data-scheme="system"][data-nero-palette="christmas"] button.btn{background:#a52d42;border-color:#c65a67;color:#fff}
+}

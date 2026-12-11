@@ -57,13 +57,13 @@ const tabCloakSet=$('#settings .set');
 const NERO_THEME_KEY='nero.theme.choice.v1';
 const NERO_AERO_COLOR_KEY='nero.theme.aeroColor.v1';
 const NERO_CUSTOM_COLORS_KEY='nero.theme.customColors.v1';
-const NERO_THEMES=['default','mint','nord','amoled','aero-glass','custom'];
+const NERO_THEMES=['christmas','default','mint','nord','amoled','aero-glass','custom'];
 const NERO_CUSTOM_DEFAULTS={bg:'#050505',panel:'#0e0e0e',line:'#1f1f1f',text:'#f2f2f2',mute:'#7d7d7d',acc:'#e8e8e8'};
 function readNeroCustomColors(){try{const saved=JSON.parse(load(NERO_CUSTOM_COLORS_KEY)||'{}');return Object.fromEntries(Object.entries(NERO_CUSTOM_DEFAULTS).map(([key,fallback])=>[key,/^#[0-9a-f]{6}$/i.test(saved[key]||'')?saved[key]:fallback]))}catch(e){return {...NERO_CUSTOM_DEFAULTS}}}
 let neroCustomColors=readNeroCustomColors();
 const neroThemeSelect=document.createElement('div');
 neroThemeSelect.className='grp nero-theme-settings';
-neroThemeSelect.innerHTML='<div class="gl">NERO theme</div><div class="row"><div>Theme<small>Choose the overall browser appearance</small></div><select id="nero-theme-select" aria-label="NERO theme"><option value="default">Default</option><option value="mint">Mint</option><option value="nord">Nord</option><option value="amoled">AMOLED</option><option value="aero-glass">Aero</option><option value="custom">Custom</option></select></div><div class="row" id="nero-aero-color-row"><div>Aero color<small>Choose the tint used by Windows Aero</small></div><select id="nero-aero-color" aria-label="Aero color"><option value="blue">Classic blue</option><option value="violet">Violet</option><option value="rose">Rose</option></select></div><div id="nero-custom-theme-controls"><div class="gl">Custom colors</div><p class="hint">Build your own NERO look. Changes save automatically.</p>'+[['bg','Background'],['panel','Panels'],['text','Text'],['mute','Muted text'],['acc','Accent'],['line','Borders']].map(([key,label])=>'<div class="row"><div>'+label+'</div><input type="color" data-nero-custom-color="'+key+'" value="'+neroCustomColors[key]+'" aria-label="'+label+' color"></div>').join('')+'<div class="row"><div>Custom palette</div><button class="ghost" id="nero-custom-reset" type="button">Reset colors</button></div></div>';
+neroThemeSelect.innerHTML='<div class="gl">NERO theme</div><div class="row"><div>Theme<small>Choose the overall browser appearance</small></div><select id="nero-theme-select" aria-label="NERO theme"><option value="default">Default</option><option value="mint">Mint</option><option value="nord">Nord</option><option value="amoled">AMOLED</option><option value="christmas">Christmas 🎄</option><option value="aero-glass">Aero</option><option value="custom">Custom</option></select></div><div class="row" id="nero-aero-color-row"><div>Aero color<small>Choose the tint used by Windows Aero</small></div><select id="nero-aero-color" aria-label="Aero color"><option value="blue">Classic blue</option><option value="violet">Violet</option><option value="rose">Rose</option></select></div><div id="nero-custom-theme-controls"><div class="gl">Custom colors</div><p class="hint">Build your own NERO look. Changes save automatically.</p>'+[['bg','Background'],['panel','Panels'],['text','Text'],['mute','Muted text'],['acc','Accent'],['line','Borders']].map(([key,label])=>'<div class="row"><div>'+label+'</div><input type="color" data-nero-custom-color="'+key+'" value="'+neroCustomColors[key]+'" aria-label="'+label+' color"></div>').join('')+'<div class="row"><div>Custom palette</div><button class="ghost" id="nero-custom-reset" type="button">Reset colors</button></div></div>';
 tabCloakSet.insertBefore(neroThemeSelect,tabCloakSet.firstChild);
 const neroThemeControl=$('#nero-theme-select'),neroAeroColorControl=$('#nero-aero-color'),neroAeroColorRow=$('#nero-aero-color-row'),neroCustomControls=$('#nero-custom-theme-controls');
 function syncNeroCustomControls(){neroCustomControls.hidden=neroThemeControl.value!=='custom';neroCustomControls.querySelectorAll('[data-nero-custom-color]').forEach(input=>input.value=neroCustomColors[input.dataset.neroCustomColor])}
@@ -78,16 +78,16 @@ function updateNeroThemeFavicon(){
     link.type='image/x-icon';
   }
 }
-function syncNeroMoviesTheme(theme=load(NERO_THEME_KEY)||'default',color=load(NERO_AERO_COLOR_KEY)||'blue'){
+function syncNeroMoviesTheme(theme=load(NERO_THEME_KEY)||'christmas',color=load(NERO_AERO_COLOR_KEY)||'blue'){
   const frame=$('#nero-movies-frame');
-  frame?.contentWindow?.postMessage({type:'NERO_THEME_SYNC',theme:NERO_THEMES.includes(theme)?theme:'default',color,custom:theme==='custom'?neroCustomColors:null},'https://ubg-site-movies.pages.dev');
+  frame?.contentWindow?.postMessage({type:'NERO_THEME_SYNC',theme:NERO_THEMES.includes(theme)?theme:'christmas',color,custom:theme==='custom'?neroCustomColors:null},'https://ubg-site-movies.pages.dev');
 }
 $('#nero-movies-frame')?.addEventListener('load',()=>syncNeroMoviesTheme());
 function applyNeroTheme(theme,color,persist=true){
   const root=document.documentElement;
   const selected=NERO_THEMES.includes(theme)?theme:'default';
   if(selected==='aero-glass')root.dataset.neroTheme='aero-glass';else root.removeAttribute('data-nero-theme');
-  if(['mint','nord','amoled'].includes(selected))root.dataset.neroPalette=selected;else root.removeAttribute('data-nero-palette');
+  if(['mint','nord','amoled','christmas'].includes(selected))root.dataset.neroPalette=selected;else root.removeAttribute('data-nero-palette');
   if(selected==='custom'){Object.entries(neroCustomColors).forEach(([key,value])=>root.style.setProperty('--'+(key==='bg'?'bg':key),value));root.dataset.neroCustom='true'}else{Object.keys(NERO_CUSTOM_DEFAULTS).forEach(key=>root.style.removeProperty('--'+key));root.removeAttribute('data-nero-custom')}
   root.dataset.neroAeroColor=['blue','silver','emerald','violet','rose'].includes(color)?color:'blue';
   neroThemeControl.value=selected;
@@ -100,7 +100,8 @@ function applyNeroTheme(theme,color,persist=true){
 }
 neroThemeControl.addEventListener('change',()=>{applyNeroTheme(neroThemeControl.value,neroAeroColorControl.value);toast(neroThemeControl.value==='aero-glass'?'Aero enabled':neroThemeControl.value==='default'?'Default theme restored':neroThemeControl.value==='custom'?'Custom theme enabled':neroThemeControl.options[neroThemeControl.selectedIndex].text+' theme enabled')});
 neroAeroColorControl.addEventListener('change',()=>{applyNeroTheme('aero-glass',neroAeroColorControl.value);toast('Aero color updated')});
-applyNeroTheme(load(NERO_THEME_KEY)||'default',load(NERO_AERO_COLOR_KEY)||'blue',false);
+const savedNeroTheme=load(NERO_THEME_KEY);
+applyNeroTheme(savedNeroTheme&&savedNeroTheme!=='default'?savedNeroTheme:'christmas',load(NERO_AERO_COLOR_KEY)||'blue',true);
 
 tabCloakSet.insertAdjacentHTML('beforeend',
   '<h2>tab cloaking</h2>'+
