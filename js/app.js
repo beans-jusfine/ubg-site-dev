@@ -259,9 +259,11 @@ function probeWisp(url,timeout=10000){
       ws.onmessage=event=>{
         if(!(event.data instanceof ArrayBuffer)||event.data.byteLength<5){finish(false);return}
         const packet=new DataView(event.data);
-        // A Wisp v1 CONTINUE for connection stream 0 proves that the
-        // server completed its protocol handshake, not merely TCP upgrade.
-        finish(packet.getUint8(0)===3&&packet.getUint32(1,true)===0);
+        // Wisp v1 responds with CONTINUE; Wisp v2 starts with INFO.
+        // Either packet on stream 0 proves the endpoint is speaking Wisp,
+        // rather than merely accepting a WebSocket upgrade.
+        const type=packet.getUint8(0),streamId=packet.getUint32(1,true);
+        finish(streamId===0&&(type===3||type===5));
       };
       ws.onerror=()=>finish(false);
       ws.onclose=()=>finish(false);
