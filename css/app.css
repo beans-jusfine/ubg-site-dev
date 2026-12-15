@@ -11696,3 +11696,27 @@ main>#chat-view.view.on{
   background:color-mix(in srgb,var(--panel) 92%,var(--acc));
   white-space:nowrap;box-shadow:0 2px 8px #0000000a;
 }
+
+
+/* Direct-message timeline and visual polish */
+#chat-view .nero-dm-date-divider{display:flex;align-items:center;justify-content:center;gap:11px;flex:0 0 37px;width:100%;min-height:37px;height:37px;margin:4px 0;color:var(--chat-muted,var(--mute));font-size:10px;font-weight:750;letter-spacing:.055em;text-transform:uppercase;pointer-events:none}
+#chat-view .nero-dm-date-divider::before,#chat-view .nero-dm-date-divider::after{content:"";height:1px;flex:1 1 auto;max-width:230px;background:linear-gradient(90deg,transparent,var(--line))}
+#chat-view .nero-dm-date-divider::after{transform:scaleX(-1)}
+#chat-view .nero-dm-date-divider span{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 94%,var(--acc));white-space:nowrap;box-shadow:0 2px 9px #0000000a}
+#chat-view .nero-dm-message-list{gap:8px;padding:14px;scrollbar-gutter:stable}
+#chat-view .nero-dm-message{max-width:min(82%,560px);animation:nero-dm-message-in .16s ease-out both}
+#chat-view .nero-dm-bubble{padding:10px 13px;border-radius:15px 15px 15px 5px;box-shadow:0 2px 8px #00000008}
+#chat-view .nero-dm-message.own .nero-dm-bubble{border-radius:15px 15px 5px 15px}
+#chat-view .nero-dm-bubble p{font-size:12px;line-height:1.55}
+#chat-view .nero-dm-message-meta{justify-content:flex-end;gap:7px;margin-top:7px}
+#chat-view .nero-dm-message-author{margin-right:auto;font-weight:700;opacity:.8}
+#chat-view .nero-dm-message-actions{margin-top:3px}
+#chat-view .nero-dm-media-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px}
+#chat-view .nero-dm-chat-head{min-height:48px;padding:9px 13px;background:color-mix(in srgb,var(--panel) 96%,var(--acc))}
+#chat-view .nero-dm-compose{align-items:center;padding:10px 12px}
+#chat-view .nero-dm-compose input{min-height:40px;border-radius:12px}
+#chat-view .nero-dm-conversation{min-height:54px}
+#chat-view .nero-dm-conversation.active{box-shadow:inset 3px 0 0 var(--acc)}
+@keyframes nero-dm-message-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){#chat-view .nero-dm-message{max-width:94%}#chat-view .nero-dm-message-list{padding:10px;gap:7px}#chat-view .nero-dm-date-divider{height:34px;min-height:34px;flex-basis:34px}}
+@media(prefers-reduced-motion:reduce){#chat-view .nero-dm-message{animation:none}}
