@@ -11669,3 +11669,9 @@ main>#chat-view.view.on{
 #chat-view .global-chat-compose #global-chat-input{min-width:0}
 #chat-view .global-chat-compose #global-chat-send{min-width:68px}
 @media(max-width:760px){#chat-view .global-chat-head{align-items:flex-start;flex-direction:column;gap:10px;padding:12px!important}#chat-view .global-chat-head>div:first-child{width:100%;flex-wrap:wrap;gap:10px}#chat-view .global-chat-tools{width:100%;max-width:none;flex:1 1 100%}#chat-view .global-chat-head-actions{width:100%;justify-content:flex-start}#chat-view .global-chat-message{max-width:92%}#chat-view .global-chat-message-actions{opacity:1;max-height:32px;pointer-events:auto}}
+
+
+/* NERO chat header: search aligned to the right, no redundant page title. */
+#chat-view .global-chat-head>div:first-child{justify-content:flex-end!important}
+#chat-view .global-chat-tools{margin-left:auto!important;margin-right:8px!important;max-width:340px!important;flex:0 1 340px!important}
+@media(max-width:760px){#chat-view .global-chat-head>div:first-child{justify-content:stretch!important}#chat-view .global-chat-tools{margin:0!important;max-width:none!important;flex:1 1 100%!important}}
