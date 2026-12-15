@@ -70,6 +70,31 @@
   }
   function setStatus(t,state='offline'){if(t==='Connected'||t.startsWith('Connected as ')){status.hidden=true;status.textContent='';return}status.hidden=false;status.textContent=t;status.dataset.state=state}
 
+  // Search the messages already loaded in the room (no extra database requests).
+  const chatHeading=document.querySelector('.global-chat-head>div:first-child');
+  const searchWrap=document.createElement('div');searchWrap.className='global-chat-tools';
+  const searchLabel=document.createElement('label');searchLabel.className='global-chat-search';searchLabel.setAttribute('aria-label','Search loaded chat messages');
+  const searchIcon=document.createElement('span');searchIcon.textContent='⌕';searchIcon.setAttribute('aria-hidden','true');
+  const messageSearch=document.createElement('input');messageSearch.type='search';messageSearch.placeholder='Search messages…';messageSearch.setAttribute('aria-label','Search messages');messageSearch.autocomplete='off';
+  const searchCount=document.createElement('span');searchCount.className='global-chat-search-count';searchCount.textContent='80 latest';
+  searchLabel.append(searchIcon,messageSearch);searchWrap.append(searchLabel,searchCount);
+  if(chatHeading){const heading=document.createElement('div');heading.className='global-chat-heading';const title=document.createElement('strong');title.textContent='Global chat';const subtitle=document.createElement('span');subtitle.textContent='The NERO community';heading.append(title,subtitle);chatHeading.replaceChildren(heading,searchWrap)}
+  function filterMessages(){
+    const q=messageSearch.value.trim().toLocaleLowerCase();let matches=0,total=0;
+    messages.querySelectorAll('.global-chat-message').forEach(row=>{total++;const hit=!q||row.textContent.toLocaleLowerCase().includes(q);row.hidden=!hit;if(hit)matches++});
+    searchCount.textContent=q?(matches+' / '+total+' found'):(total+' loaded');
+  }
+  messageSearch.addEventListener('input',filterMessages);
+  messageSearch.addEventListener('keydown',e=>{if(e.key==='Escape'){messageSearch.value='';filterMessages();messageSearch.blur()}});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&chatView?.classList.contains('on')){e.preventDefault();messageSearch.focus();messageSearch.select()}});
+  // Keep unfinished messages in this browser, separately for each signed-in account.
+  const draftKey=()=> 'nero.global-chat.draft.'+(user?.id||'guest');
+  function restoreDraft(){try{input.value=localStorage.getItem(draftKey())||''}catch(e){}}
+  function saveDraft(){try{if(input.value)localStorage.setItem(draftKey(),input.value);else localStorage.removeItem(draftKey())}catch(e){}}
+  input.addEventListener('input',saveDraft);
+  input.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}});
+  restoreDraft();
+
   const profileCard=document.createElement('div');profileCard.className='global-chat-public-profile';profileCard.hidden=true;document.body.append(profileCard);
   async function showPublicProfile(id,username){profileCard.hidden=false;profileCard.textContent='Loading profile…';const cached=profileCache.get(id);let p=cached;if(!p){const {data}=await client.from('profiles').select('username,display_name,bio,avatar_path').eq('id',id).maybeSingle();p=data||{username};profileCache.set(id,p)}profileCard.replaceChildren();const avatar=document.createElement('div');avatar.className='global-chat-public-avatar';if(p.avatar_path)avatar.style.backgroundImage='url('+client.storage.from('profile-avatars').getPublicUrl(p.avatar_path).data.publicUrl+')';else avatar.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();const name=document.createElement('strong'),handle=document.createElement('span'),bio=document.createElement('p'),close=document.createElement('button');name.textContent=p.display_name||'@'+p.username;if(isOwnerUsername(p.username))name.append(makeOwnerBadge());handle.textContent='@'+p.username;bio.textContent=p.bio||'No bio yet.';close.textContent='×';close.addEventListener('click',()=>profileCard.hidden=true);profileCard.append(close,avatar,name,handle,bio);if(id!==user?.id){const messageButton=document.createElement('button');messageButton.type='button';messageButton.className='global-chat-open-dm';messageButton.textContent='Message';messageButton.addEventListener('click',()=>{profileCard.hidden=true;window.dispatchEvent(new CustomEvent('nero:open-dm',{detail:{id,username:p.username}}))});profileCard.append(messageButton)}await renderModerationControls(id,p)}
   document.addEventListener('click',e=>{if(!profileCard.contains(e.target)&&!e.target.closest('.global-chat-profile-trigger'))profileCard.hidden=true});
@@ -261,7 +286,7 @@
     const tray=document.createElement('div');tray.className='global-chat-reaction-tray';tray.hidden=true;reactionChoices.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.title='React with '+emoji;b.addEventListener('click',()=>{toggleReaction(m.id,emoji);tray.hidden=true});tray.append(b)});row.append(tray);
     const reactions=document.createElement('div');reactions.className='global-chat-reactions';row.append(reactions);
     if(m.content&&!m.content.startsWith('NERO_GIF|')){const at=m.content.indexOf('http');const candidate=at>=0?m.content.slice(at).split(' ')[0]:'';if(candidate.startsWith('https://')||candidate.startsWith('http://')){try{const u=new URL(candidate);const preview=document.createElement('a');preview.className='global-chat-link-preview';preview.href=u.href;preview.target='_blank';preview.rel='noopener noreferrer';preview.textContent=u.hostname+' — '+u.href;row.append(preview)}catch(e){}}}
-    messages.append(row);while(messages.children.length>120)messages.firstElementChild.remove();messages.scrollTop=messages.scrollHeight;renderReactions(m.id);
+    messages.append(row);while(messages.children.length>120)messages.firstElementChild.remove();filterMessages();messages.scrollTop=messages.scrollHeight;renderReactions(m.id);
   }
   async function publishMessage(message){if(!message?.id)return;addMessage(message);if(channel&&joined){try{await channel.send({type:'broadcast',event:'chat-message',payload:{message}})}catch(error){console.warn('NERO message broadcast:',error?.message||error)}}}
   async function history(){const {data,error}=await client.from('chat_messages').select('id,user_id,username,content,image_path,created_at,edited_at,reply_to').order('id',{ascending:false}).limit(80);if(error)throw error;(data||[]).reverse().forEach(addMessage);if(data?.length)await loadReactions(data.map(m=>m.id));if(!messages.children.length){const p=document.createElement('p');p.className='global-chat-empty';p.textContent='No messages yet. Start the conversation!';messages.append(p)}}
@@ -275,7 +300,7 @@
   form.addEventListener('submit',async e=>{e.preventDefault();const content=input.value.trim();if(!content||!joined||!user||!profile)return;if(activeModeration?.action==='timeout'&&moderationActive(activeModeration)){setStatus(moderationStatus(activeModeration),'error');return}if(/(^|\s)@(everyone|here)(?=\s|$)/i.test(content)&&!isOwner()){setStatus('Only the owner can use @everyone or @here','error');return}input.disabled=true;
     try{const replyTarget=pendingReply;const {data:message,error}=await client.from('chat_messages').insert({guest_id:user.id,user_id:user.id,username:profile.username,content,reply_to:replyTarget?.id||null}).select('id,user_id,username,content,image_path,created_at,edited_at,reply_to').single();if(error)throw error;await publishMessage(message);
       if(replyTarget)await pingReplyTarget(replyTarget);pendingReply=null;replyBar.hidden=true;
-      const targets=new Set(Array.from(content.matchAll(/@([a-z0-9_]{3,24})/gi),m=>m[1].toLowerCase()).filter(target=>target!=='everyone'&&target!=='here'));for(const target of targets)await channel.send({type:'broadcast',event:'mention',payload:{to:target,from:'@'+profile.username}});if(isOwner()&&/(^|\s)@everyone([\s]|$)/i.test(content))await channel.send({type:'broadcast',event:'everyone',payload:{messageId:message.id,from:profile.username,fromUserId:user.id}});if(isOwner()&&/(^|\s)@here([\s]|$)/i.test(content)){const onlineIds=Object.keys(channel.presenceState()||{}).filter(id=>id!==String(user.id));await channel.send({type:'broadcast',event:'here',payload:{messageId:message.id,from:profile.username,fromUserId:user.id,toUserIds:onlineIds}})}input.value=''
+      const targets=new Set(Array.from(content.matchAll(/@([a-z0-9_]{3,24})/gi),m=>m[1].toLowerCase()).filter(target=>target!=='everyone'&&target!=='here'));for(const target of targets)await channel.send({type:'broadcast',event:'mention',payload:{to:target,from:'@'+profile.username}});if(isOwner()&&/(^|\s)@everyone([\s]|$)/i.test(content))await channel.send({type:'broadcast',event:'everyone',payload:{messageId:message.id,from:profile.username,fromUserId:user.id}});if(isOwner()&&/(^|\s)@here([\s]|$)/i.test(content)){const onlineIds=Object.keys(channel.presenceState()||{}).filter(id=>id!==String(user.id));await channel.send({type:'broadcast',event:'here',payload:{messageId:message.id,from:profile.username,fromUserId:user.id,toUserIds:onlineIds}})}input.value='';saveDraft()
     }catch(err){setStatus(err.message||'Message could not be sent','error')}finally{applyModerationState();input.focus()}});
   attachButton.addEventListener('click',()=>fileInput.click());fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];fileInput.value='';if(!file)return;if(activeModeration?.action==='timeout'&&moderationActive(activeModeration)){setStatus(moderationStatus(activeModeration),'error');return}if(!joined||!user||!profile){setStatus('Sign in before sharing an image','error');return}
     if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){setStatus('Use a JPG, PNG, WEBP, or GIF image','error');return}if(file.size>2*1024*1024){setStatus('Images must be 2 MB or smaller','error');return}
@@ -283,9 +308,9 @@
       const replyTarget=pendingReply;const {data:message,error}=await client.from('chat_messages').insert({guest_id:user.id,user_id:user.id,username:profile.username,content:'',image_path:path,reply_to:replyTarget?.id||null}).select('id,user_id,username,content,image_path,created_at,edited_at,reply_to').single();if(error)throw error;await publishMessage(message);if(replyTarget){await pingReplyTarget(replyTarget);pendingReply=null;replyBar.hidden=true}setStatus('Image sent','connected')
     }catch(err){setStatus(err.message||'Image upload failed','error')}finally{attachButton.disabled=false}});
   input.addEventListener('input',()=>{if(input.value.trim())announceTyping();else stopTyping();renderEmojiAutocomplete()});input.addEventListener('blur',stopTyping);
-  window.addEventListener('nero:auth-change',async e=>{user=e.detail?.user||null;profile=e.detail?.profile||null;if(user&&profile){loadMentionCount();await connect()}else{clearMentionCount();await disconnect();setStatus('Sign in to use chat')}});
+  window.addEventListener('nero:auth-change',async e=>{user=e.detail?.user||null;profile=e.detail?.profile||null;restoreDraft();if(user&&profile){loadMentionCount();await connect()}else{clearMentionCount();await disconnect();setStatus('Sign in to use chat')}});
   window.addEventListener('nero:open-own-profile',()=>{if(user&&profile)showPublicProfile(user.id,profile.username)});
-  if(window.NERO_AUTH?.user&&window.NERO_AUTH?.profile){user=window.NERO_AUTH.user;profile=window.NERO_AUTH.profile;loadMentionCount();connect()}else setStatus('Sign in to use chat');
+  if(window.NERO_AUTH?.user&&window.NERO_AUTH?.profile){user=window.NERO_AUTH.user;profile=window.NERO_AUTH.profile;restoreDraft();loadMentionCount();connect()}else setStatus('Sign in to use chat');
   document.querySelector('nav button[data-v="chat"]')?.addEventListener('click',()=>{if(!user)window.NERO_ACCOUNT?.open();else if(!joined&&!channel)connect()});
   window.addEventListener('beforeunload',()=>{if(channel)client.removeChannel(channel)});
 })();
