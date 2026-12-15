@@ -78,7 +78,7 @@
   const messageSearch=document.createElement('input');messageSearch.type='search';messageSearch.placeholder='Search messages…';messageSearch.setAttribute('aria-label','Search messages');messageSearch.autocomplete='off';
   const searchCount=document.createElement('span');searchCount.className='global-chat-search-count';searchCount.textContent='80 latest';
   searchLabel.append(searchIcon,messageSearch);searchWrap.append(searchLabel,searchCount);
-  if(chatHeading){const heading=document.createElement('div');heading.className='global-chat-heading';const title=document.createElement('strong');title.textContent='Global chat';const subtitle=document.createElement('span');subtitle.textContent='The NERO community';heading.append(title,subtitle);chatHeading.replaceChildren(heading,searchWrap)}
+  if(chatHeading){chatHeading.replaceChildren(searchWrap)}
   function filterMessages(){
     const q=messageSearch.value.trim().toLocaleLowerCase();let matches=0,total=0;
     messages.querySelectorAll('.global-chat-message').forEach(row=>{total++;const hit=!q||row.textContent.toLocaleLowerCase().includes(q);row.hidden=!hit;if(hit)matches++});
