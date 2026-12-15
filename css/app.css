@@ -11675,3 +11675,24 @@ main>#chat-view.view.on{
 #chat-view .global-chat-head>div:first-child{justify-content:flex-end!important}
 #chat-view .global-chat-tools{margin-left:auto!important;margin-right:8px!important;max-width:340px!important;flex:0 1 340px!important}
 @media(max-width:760px){#chat-view .global-chat-head>div:first-child{justify-content:stretch!important}#chat-view .global-chat-tools{margin:0!important;max-width:none!important;flex:1 1 100%!important}}
+
+
+/* NERO chat date separators — full-width timeline markers. */
+#chat-view .global-chat-date-divider{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  flex:0 0 37px;width:100%;min-height:37px;height:37px;margin:5px 0;
+  color:var(--mute);font-size:10px;font-weight:700;letter-spacing:.055em;
+  text-transform:uppercase;pointer-events:none;
+}
+#chat-view .global-chat-date-divider::before,
+#chat-view .global-chat-date-divider::after{
+  content:"";height:1px;flex:1 1 auto;max-width:260px;
+  background:linear-gradient(90deg,transparent,var(--line));
+}
+#chat-view .global-chat-date-divider::after{transform:scaleX(-1)}
+#chat-view .global-chat-date-divider span{
+  display:inline-flex;align-items:center;justify-content:center;min-height:25px;
+  padding:0 13px;border:1px solid var(--line);border-radius:999px;
+  background:color-mix(in srgb,var(--panel) 92%,var(--acc));
+  white-space:nowrap;box-shadow:0 2px 8px #0000000a;
+}
