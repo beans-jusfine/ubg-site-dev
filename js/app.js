@@ -246,7 +246,7 @@ function wispState(){const v=load(WISP_MODE_KEY)==='custom'?customWisp():getWisp
 function wispShow(){
   const mode=$('#wisp-mode')?.value||load(WISP_MODE_KEY)||'auto';
   const row=$('#wisp-custom-row');if(row){row.hidden=mode!=='custom';row.style.display=mode==='custom'?'flex':'none';}
-  const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: automatic · Railway → Fly.io → Render';
+  const status=$('#wst');if(status)status.textContent=mode==='custom'?(customWisp()?'status: custom server saved':'Enter a WSS URL to use your own server'):'status: automatic · '+WISP_PROVIDERS.map(provider=>provider.name).join(' → ');
 }
 function probeWisp(url,timeout=10000){
   return new Promise(resolve=>{
