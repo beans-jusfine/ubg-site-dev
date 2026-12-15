@@ -11500,11 +11500,11 @@ main>#chat-view.view.on{
 
 
 /* Seasonal snowfall: individual flakes are staggered for uninterrupted motion. */
-#nero-snowfall{
+:root[data-nero-palette="christmas"] #nero-snowfall{
   position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden;
   opacity:.82;
 }
-#nero-snowfall .nero-snowflake{
+:root[data-nero-palette="christmas"] #nero-snowfall .nero-snowflake{
   position:absolute;top:0;left:var(--x);width:var(--size);height:var(--size);
   display:block;border-radius:50%;background:#fff;
   opacity:var(--opacity);box-shadow:0 0 4px #fff8;
@@ -11515,10 +11515,10 @@ main>#chat-view.view.on{
   from{transform:translate3d(0,-12vh,0)}
   to{transform:translate3d(var(--drift),112vh,0)}
 }
-#home .nero-home-logo{position:relative;display:inline-block;overflow:visible}
+:root[data-nero-palette="christmas"] #home .nero-home-logo{position:relative;display:inline-block;overflow:visible}
 
 @media(prefers-reduced-motion:reduce){
-  #nero-snowfall .nero-snowflake{animation:none;opacity:.65}
+  :root[data-nero-palette="christmas"] #nero-snowfall .nero-snowflake{animation:none;opacity:.65}
 }
 
 
