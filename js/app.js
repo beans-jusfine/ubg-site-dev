@@ -707,12 +707,34 @@ f.title=h;draw()}
 function isYoutubeAddress(raw){let value=String(raw||'').trim();if(!value)return false;try{const u=new URL(/^\/\//.test(value)?'https:'+value:/^[a-z][a-z0-9+.-]*:\/\//i.test(value)?value:'https://'+value);const host=u.hostname.toLowerCase().replace(/\.$/,'');return /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(host)}catch(e){return false}}
 function isDirectEmbedAddress(raw){try{const u=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+String(raw||'').trim());return /(^|\.)(nero-tube\.pages\.dev|nero-tube\.onrender\.com|figurestand\.workerlo\.workers\.dev)$/i.test(u.hostname)}catch(e){return false}}
 function isNeroAppAddress(raw){try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\./,'');return u.origin===location.origin||['ubg-site-dev.pages.dev','ubg-site.pages.dev','nero-ubg.us.ci','nero-best.coml.lc'].includes(host)}catch(e){return false}}
+async function useRenderWispForDiscord(){
+  const renderIndex=WISP_PROVIDERS.findIndex(provider=>provider.name.toLowerCase()==='render'||/\.onrender\.com/i.test(provider.url));
+  if(renderIndex<0)throw new Error('The Render Wisp provider is not configured.');
+  const provider=WISP_PROVIDERS[renderIndex];
+  await wakeRenderWisp(provider.url);
+  if(!await probeWisp(provider.url,15000))throw new Error('Render Wisp is not responding yet. Discord was not opened through Cloudflare; try again in a moment.');
+  if(!controller||!EpoxyClientClass)throw new Error('NERO proxy is not ready.');
+  controller.setTransport(new EpoxyClientClass({wisp:provider.url}));
+  save(WISP_PROVIDER_KEY,String(renderIndex));
+  wispShow();
+  setProxyStatus('Proxy: Render','ready','Discord is being loaded through the Render Wisp server.');
+  toast('Discord is using Render Wisp.');
+}
+function isDiscordAddress(raw){
+  try{
+    const host=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+String(raw||'').trim()).hostname.toLowerCase().replace(/^www\./,'');
+    return host==='discord.com'||host.endsWith('.discord.com')||host==='discordapp.com'||host.endsWith('.discordapp.com');
+  }catch(e){return false}
+}
 function openUrl(raw,inPage){raw=(raw||'').trim();if(!raw)return;if(isYoutubeAddress(raw))raw='https://nero-tube.pages.dev/';const m=raw.match(/^nero:\/\/(\w+)/);if(m&&names[m[1]])return nav(m[1]==='movies'?'tube':m[1]);
 const v=norm(raw);
 // NERO must not proxy another copy of its own app: nested Scramjet bootstrapping
 // can cause the embedded app to redirect or refresh repeatedly.
 if(isDirectEmbedAddress(v)||isNeroAppAddress(v)){siteTab(v);return}
-initProxy().then(()=>{
+initProxy().then(async()=>{
+// Discord is pinned to Render because the Cloudflare Wisp route has caused
+// Discord to render blank. NERO shares one transport across its proxied tabs.
+if(isDiscordAddress(v))await useRenderWispForDiscord();
 // Wisp can drop an idle multiplexed connection while NERO itself stays open.
 // Recreate the Epoxy transport after inactivity instead of reusing the dead socket.
 const now=Date.now();
